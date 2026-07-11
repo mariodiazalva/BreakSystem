@@ -1,0 +1,72 @@
+@model BreakSystem.Web.Models.PagedList<BreakSystem.Web.Models.Expediente>
+@{
+    ViewData["Title"] = "Mi portal";
+    var docsPendientes = ViewBag.DocsPendientes as int? ?? 0;
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h1 class="h3 fw-bold mb-1">Portal del cliente</h1>
+        <p class="text-secondary mb-0">Consulte el estado de sus expedientes asignados y envíe documentación.</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-secondary">Expedientes asignados</div>
+                    <div class="display-6 fw-bold">@Model.TotalCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-secondary">Documentos en revisión</div>
+                    <div class="display-6 fw-bold">@docsPendientes</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex flex-column justify-content-center gap-2">
+                    <a class="btn btn-primary rounded-pill" asp-controller="Documentos" asp-action="EnviarDocumento">Enviar documento</a>
+                    <a class="btn btn-outline-secondary rounded-pill" asp-controller="Expedientes" asp-action="Index">Ver expedientes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="p-3 border-bottom fw-semibold">Últimos expedientes</div>
+            @if (Model.Items.Count == 0)
+            {
+                <p class="text-secondary p-4 mb-0">Aún no tiene expedientes asignados. Contacte a su asesor.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr><th>Código</th><th>Tipo</th><th>Estado</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var e in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@e.CodigoExpediente</td>
+                                <td>@e.TipoExpediente?.Nombre</td>
+                                <td>@e.IdEstadoNavigation?.NombreEstado</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary rounded-pill" asp-controller="Expedientes" asp-action="Details" asp-route-id="@e.IdExpediente">Ver detalle</a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

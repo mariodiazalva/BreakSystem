@@ -1,0 +1,122 @@
+@model CatalogosIndexViewModel
+@{
+    ViewData["Title"] = "Catálogos";
+    var msg = TempData["CatalogoMsg"] as string;
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Catálogos del sistema</h1>
+            <p class="text-secondary mb-0">Administre estados, tipos de documento, pagos y expedientes.</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Admin" asp-action="Index">Volver al panel</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success border-0 shadow-sm">@msg</div>
+    }
+
+    <ul class="nav nav-pills mb-4 gap-2">
+        <li class="nav-item"><a class="nav-link rounded-pill @(Model.Tab == "estados" ? "active" : "")" asp-action="Index" asp-route-tab="estados">Estados</a></li>
+        <li class="nav-item"><a class="nav-link rounded-pill @(Model.Tab == "documentos" ? "active" : "")" asp-action="Index" asp-route-tab="documentos">Tipos documento</a></li>
+        <li class="nav-item"><a class="nav-link rounded-pill @(Model.Tab == "pagos" ? "active" : "")" asp-action="Index" asp-route-tab="pagos">Tipos pago</a></li>
+        <li class="nav-item"><a class="nav-link rounded-pill @(Model.Tab == "expedientes" ? "active" : "")" asp-action="Index" asp-route-tab="expedientes">Tipos expediente</a></li>
+    </ul>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (Model.Tab == "estados")
+            {
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Estados de expediente</span>
+                    <a class="btn btn-sm btn-primary rounded-pill px-3" asp-action="CrearEstado">Nuevo</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light"><tr><th>Nombre</th><th>Orden</th><th>Activo</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var e in Model.Estados)
+                        {
+                            <tr>
+                                <td>@e.NombreEstado</td>
+                                <td>@e.OrdenProceso</td>
+                                <td>@(e.Activo ? "Sí" : "No")</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-secondary rounded-pill" asp-action="EditarEstado" asp-route-id="@e.IdEstado">Editar</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (Model.Tab == "documentos")
+            {
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Tipos de documento</span>
+                    <a class="btn btn-sm btn-primary rounded-pill px-3" asp-action="CrearTipoDocumento">Nuevo</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light"><tr><th>Nombre</th><th>Obligatorio</th><th>Activo</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var t in Model.TiposDocumento)
+                        {
+                            <tr>
+                                <td>@t.Nombre</td>
+                                <td>@(t.EsObligatorio ? "Sí" : "No")</td>
+                                <td>@(t.Activo ? "Sí" : "No")</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-secondary rounded-pill" asp-action="EditarTipoDocumento" asp-route-id="@t.IdTipoDocumento">Editar</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (Model.Tab == "pagos")
+            {
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Tipos de pago</span>
+                    <a class="btn btn-sm btn-primary rounded-pill px-3" asp-action="CrearTipoPago">Nuevo</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light"><tr><th>Nombre</th><th>Único/expediente</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var t in Model.TiposPago)
+                        {
+                            <tr>
+                                <td>@t.Nombre</td>
+                                <td>@(t.EsUnicoPorExpediente ? "Sí" : "No")</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-secondary rounded-pill" asp-action="EditarTipoPago" asp-route-id="@t.IdTipoPago">Editar</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Tipos de expediente</span>
+                    <a class="btn btn-sm btn-primary rounded-pill px-3" asp-action="CrearTipoExpediente">Nuevo</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light"><tr><th>Nombre</th><th>Activo</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var t in Model.TiposExpediente)
+                        {
+                            <tr>
+                                <td>@t.Nombre</td>
+                                <td>@(t.Activo ? "Sí" : "No")</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-secondary rounded-pill" asp-action="EditarTipoExpediente" asp-route-id="@t.IdTipoExpediente">Editar</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,107 @@
+@model EnviarDocumentoViewModel
+@{
+    ViewData["Title"] = "Enviar documento";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Enviar documento a aprobación</h1>
+            <p class="text-secondary mb-0">El documento quedará en estado <strong>Pendiente</strong> hasta su revisión.</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="MisDocumentos">Ver mis documentos</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form asp-controller="Documentos" asp-action="EnviarDocumento" method="post" enctype="multipart/form-data" novalidate id="docForm">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="row g-3 mb-1">
+                            <div class="col-md-6">
+                                <label asp-for="IdTipoExpediente" class="form-label fw-semibold"></label>
+                                <select asp-for="IdTipoExpediente" class="form-select" asp-items="ViewBag.TiposExpediente"></select>
+                                <span asp-validation-for="IdTipoExpediente" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="IdTipoDocumento" class="form-label fw-semibold"></label>
+                                <select asp-for="IdTipoDocumento" class="form-select" asp-items="ViewBag.TiposDocumento"></select>
+                                <span asp-validation-for="IdTipoDocumento" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NumeroExpediente" class="form-label fw-semibold"></label>
+                            <input asp-for="NumeroExpediente" class="form-control" placeholder="Ej.: EXP-2026-00123" />
+                            <span asp-validation-for="NumeroExpediente" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Observaciones" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Observaciones" class="form-control" rows="3" placeholder="Detalle adicional (opcional)"></textarea>
+                            <span asp-validation-for="Observaciones" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Archivo" class="form-label fw-semibold"></label>
+                            <div id="dropzone" class="border rounded-3 p-3 bg-body-tertiary">
+                                <input asp-for="Archivo" class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png" />
+                                <div class="small text-secondary mt-2">Arrastra y suelta aquí (opcional) o selecciona un archivo. Tipos: PDF/JPG/PNG. Máx: 10 MB.</div>
+                            </div>
+                            <span asp-validation-for="Archivo" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4" id="submitBtn">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" id="spinner"></span>
+                                Enviar
+                            </button>
+                            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="MisDocumentos">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const form = document.getElementById('docForm');
+            const btn = document.getElementById('submitBtn');
+            const spinner = document.getElementById('spinner');
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.querySelector('input[name="Archivo"]');
+
+            if (form && btn && spinner) {
+                form.addEventListener('submit', function () {
+                    btn.disabled = true;
+                    spinner.classList.remove('d-none');
+                });
+            }
+
+            if (dropzone && fileInput) {
+                ['dragenter', 'dragover'].forEach(evt => dropzone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropzone.classList.add('border-primary');
+                }));
+                ['dragleave', 'drop'].forEach(evt => dropzone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropzone.classList.remove('border-primary');
+                }));
+                dropzone.addEventListener('drop', e => {
+                    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                        fileInput.files = e.dataTransfer.files;
+                    }
+                });
+            }
+        })();
+    </script>
+}
+

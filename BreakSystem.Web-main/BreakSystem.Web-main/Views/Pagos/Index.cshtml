@@ -1,0 +1,343 @@
+@model BreakSystem.Web.Models.PagosIndexViewModel
+@{
+    ViewData["Title"] = "Registro de pagos";
+    var ok = TempData["PagosOk"] as string;
+    var insights = Model.Insights;
+    var trendMax = insights?.Tendencia.Count > 0
+        ? Math.Max(1m, insights.Tendencia.Max(t => t.Total))
+        : 1m;
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Registro de pagos</h1>
+            <p class="text-secondary mb-0">Controla los pagos de todos los expedientes: tasas, honorarios y aranceles.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary rounded-pill px-4" asp-action="Create">Registrar pago</a>
+            <a class="btn btn-outline-success rounded-pill px-4"
+               asp-action="Export"
+               asp-route-q="@Model.Busqueda"
+               asp-route-tipoPagoId="@Model.TipoPagoId"
+               asp-route-desde="@(Model.Desde?.ToString("yyyy-MM-dd"))"
+               asp-route-hasta="@(Model.Hasta?.ToString("yyyy-MM-dd"))"
+               asp-route-estado="@Model.Estado">Exportar CSV</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ok))
+    {
+        <div class="alert alert-success border-0 shadow-sm">@ok</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-secondary fw-semibold text-uppercase">Total recaudado</div>
+                    <div class="h4 fw-bold mb-0">S/ @Model.Resumen.TotalRecaudado.ToString("N2")</div>
+                    <div class="small text-secondary">@Model.Resumen.TotalPagos pago(s) activo(s)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-secondary fw-semibold text-uppercase">Este mes</div>
+                    <div class="h4 fw-bold mb-0">S/ @Model.Resumen.MontoMesActual.ToString("N2")</div>
+                    <div class="small text-secondary">@Model.Resumen.PagosMesActual pago(s) en el mes</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-secondary fw-semibold text-uppercase">Ticket promedio</div>
+                    <div class="h4 fw-bold mb-0">S/ @Model.Resumen.TicketPromedio.ToString("N2")</div>
+                    <div class="small text-secondary">por pago registrado</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100 @(Model.Resumen.ExpedientesSinPago > 0 ? "border-start border-4 border-warning" : "")">
+                <div class="card-body">
+                    <div class="small text-secondary fw-semibold text-uppercase">Expedientes sin pago</div>
+                    <div class="h4 fw-bold mb-0 @(Model.Resumen.ExpedientesSinPago > 0 ? "text-warning" : "")">@Model.Resumen.ExpedientesSinPago</div>
+                    <div class="small text-secondary">activos pendientes de cobro</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4" id="aiPanel">
+        <div class="card-body">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-2">
+                <div>
+                    <h2 class="h6 fw-bold mb-1">
+                        <span class="badge rounded-pill text-bg-primary me-1">IA</span>
+                        Asistente inteligente de pagos
+                    </h2>
+                    <p class="small text-secondary mb-0">Detecta cobros pendientes, vouchers duplicados, montos atípicos y la tendencia de recaudación.</p>
+                </div>
+                <button type="button" class="btn btn-outline-primary rounded-pill px-4" id="aiAnalyzeBtn">
+                    @(insights is null ? "Generar análisis" : "Actualizar análisis")
+                </button>
+            </div>
+            <div id="aiResult" @(insights is null ? "hidden" : null)>
+                <div class="alert alert-light border mb-3" id="aiSummary">@(insights?.Resumen)</div>
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <div class="small fw-semibold text-secondary text-uppercase mb-2">Alertas detectadas</div>
+                        <div id="aiAlerts" class="d-flex flex-column gap-2">
+                            @if (insights is not null)
+                            {
+                                foreach (var a in insights.Alertas)
+                                {
+                                    <div class="alert @InsightSeverityClass(a.Severidad) border-0 mb-0 py-2">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <div class="fw-semibold small">@a.Titulo</div>
+                                                <div class="small">
+                                                    @a.Detalle
+                                                    @if (!string.IsNullOrWhiteSpace(a.Enlace))
+                                                    {
+                                                        <a class="alert-link small" href="@a.Enlace">Ver detalle</a>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <span class="badge text-bg-light border flex-shrink-0">@InsightSeverityLabel(a.Severidad)</span>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="small fw-semibold text-secondary text-uppercase mb-2">Recaudación últimos 6 meses</div>
+                        <div id="aiTrend" class="d-flex align-items-end gap-2" style="height: 140px;">
+                            @if (insights is not null)
+                            {
+                                foreach (var m in insights.Tendencia)
+                                {
+                                    var pct = Math.Max(4, (int)Math.Round((double)(m.Total / trendMax) * 100));
+                                    <div class="flex-fill bg-primary bg-opacity-75 rounded-top"
+                                         style="height: @pct%;"
+                                         title="@m.Mes: S/ @m.Total.ToString("N2") (@m.Cantidad pagos)"></div>
+                                }
+                            }
+                        </div>
+                        <div id="aiTrendLabels" class="d-flex gap-2 small text-secondary mt-1">
+                            @if (insights is not null)
+                            {
+                                foreach (var m in insights.Tendencia)
+                                {
+                                    <div class="flex-fill text-center text-truncate" style="font-size: 0.65rem;">@m.Mes.Split(' ')[0]</div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="small text-secondary mt-3" id="aiTimestamp">
+                    @if (insights is not null)
+                    {
+                        @:Análisis generado el @insights.GeneradoEn.ToString("dd/MM/yyyy HH:mm") · Basado en reglas del sistema sobre los pagos visibles para su cuenta.
+                    }
+                </div>
+            </div>
+            <div id="aiLoading" class="text-center py-3" hidden>
+                <div class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></div>
+                <span class="text-secondary small">Analizando los pagos del sistema…</span>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="card border-0 shadow-sm mb-3" data-autosubmit data-autosubmit-delay="500">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold" for="pagoBuscar">Buscar (voucher o expediente)</label>
+                    <input id="pagoBuscar" name="q" value="@Model.Busqueda" class="form-control" placeholder="VCH-001, EXP-2026…" aria-label="Buscar pagos por voucher o código de expediente" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Tipo de pago</label>
+                    <select name="tipoPagoId" class="form-select">
+                        <option value="">Todos</option>
+                        @foreach (var t in Model.TiposPagoFiltro)
+                        {
+                            <option value="@t.Value" selected="@t.Selected">@t.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Desde</label>
+                    <input type="date" name="desde" value="@(Model.Desde?.ToString("yyyy-MM-dd"))" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Hasta</label>
+                    <input type="date" name="hasta" value="@(Model.Hasta?.ToString("yyyy-MM-dd"))" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="activos" selected="@(Model.Estado == "activos")">Activos</option>
+                        <option value="anulados" selected="@(Model.Estado == "anulados")">Anulados</option>
+                        <option value="todos" selected="@(Model.Estado == "todos")">Todos</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Filtrar</button>
+                    <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Expediente</th>
+                            <th>Tipo de pago</th>
+                            <th>Voucher</th>
+                            <th class="text-end">Monto</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Pagos.TotalCount == 0)
+                        {
+                            <tr>
+                                <td class="ps-4 py-4" colspan="7">
+                                    <div class="text-secondary">No hay pagos que coincidan con los filtros. Registra el primero con el botón «Registrar pago».</div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var p in Model.Pagos.Items)
+                            {
+                                <tr class="@(p.Activo ? "" : "opacity-50")">
+                                    <td class="ps-4">
+                                        <a class="fw-semibold text-decoration-none" asp-controller="Expedientes" asp-action="Details" asp-route-id="@p.IdExpediente">@p.CodigoExpediente</a>
+                                        @if (!string.IsNullOrWhiteSpace(p.ExpedienteEstado))
+                                        {
+                                            <div class="small text-secondary">@p.ExpedienteEstado</div>
+                                        }
+                                    </td>
+                                    <td>@p.TipoPagoNombre</td>
+                                    <td><code>@p.CodigoVoucher</code></td>
+                                    <td class="text-end fw-semibold">S/ @p.Monto.ToString("N2")</td>
+                                    <td class="text-secondary">@p.FechaPago.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @if (p.Activo)
+                                        {
+                                            <span class="badge rounded-pill text-bg-success">Activo</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill text-bg-secondary">Anulado</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        @if (p.PuedeGestionar)
+                                        {
+                                            <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                                <a class="btn btn-sm btn-outline-primary rounded-pill px-3" asp-action="Edit" asp-route-id="@p.IdPago">Editar</a>
+                                                @if (p.Activo)
+                                                {
+                                                    <form asp-action="Anular" asp-route-id="@p.IdPago" method="post" class="d-inline pago-anular-form">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Anular</button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <form asp-action="Reactivar" asp-route-id="@p.IdPago" method="post" class="d-inline">
+                                                        <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3">Reactivar</button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Pagos.TotalPages > 1)
+    {
+        <nav class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 mt-3" aria-label="Paginación de pagos">
+            <span class="small text-secondary">
+                Mostrando @((Model.Pagos.Page - 1) * Model.Pagos.PageSize + 1)–@(Math.Min(Model.Pagos.Page * Model.Pagos.PageSize, Model.Pagos.TotalCount)) de @Model.Pagos.TotalCount
+            </span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Pagos.HasPrevious ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-tipoPagoId="@Model.TipoPagoId" asp-route-desde="@(Model.Desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(Model.Hasta?.ToString("yyyy-MM-dd"))" asp-route-estado="@Model.Estado" asp-route-page="@(Model.Pagos.Page - 1)" asp-route-pageSize="@Model.Pagos.PageSize">Anterior</a>
+                </li>
+                @for (var p = 1; p <= Model.Pagos.TotalPages; p++)
+                {
+                    <li class="page-item @(p == Model.Pagos.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-tipoPagoId="@Model.TipoPagoId" asp-route-desde="@(Model.Desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(Model.Hasta?.ToString("yyyy-MM-dd"))" asp-route-estado="@Model.Estado" asp-route-page="@p" asp-route-pageSize="@Model.Pagos.PageSize">@p</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Pagos.HasNext ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-tipoPagoId="@Model.TipoPagoId" asp-route-desde="@(Model.Desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(Model.Hasta?.ToString("yyyy-MM-dd"))" asp-route-estado="@Model.Estado" asp-route-page="@(Model.Pagos.Page + 1)" asp-route-pageSize="@Model.Pagos.PageSize">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/pagos-insights.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            document.querySelectorAll('.pago-anular-form').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    if (window.Swal) {
+                        Swal.fire({
+                            title: '¿Anular este pago?',
+                            text: 'El pago quedará como anulado; podrá reactivarlo después si es necesario.',
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Sí, anular',
+                            cancelButtonText: 'Cancelar',
+                            confirmButtonColor: '#dc3545'
+                        }).then(function (r) { if (r.isConfirmed) form.submit(); });
+                    } else if (confirm('¿Anular este pago?')) {
+                        form.submit();
+                    }
+                });
+            });
+
+            if (window.BreakSystemPagos) {
+                window.BreakSystemPagos.initPagosInsights('@Url.Action("Insights", "Pagos")');
+            }
+        })();
+    </script>
+}
+
+@functions {
+    private static string InsightSeverityClass(string severidad) => severidad switch
+    {
+        "alta" => "alert-danger",
+        "media" => "alert-warning",
+        _ => "alert-info"
+    };
+
+    private static string InsightSeverityLabel(string severidad) => severidad switch
+    {
+        "alta" => "Prioridad alta",
+        "media" => "Revisar",
+        _ => "Información"
+    };
+}

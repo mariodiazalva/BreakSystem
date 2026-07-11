@@ -1,0 +1,71 @@
+@model IReadOnlyList<BreakSystem.Web.Models.UserSession>
+@{
+    ViewData["Title"] = "Sesiones activas";
+    var current = ViewBag.CurrentSessionId as Guid?;
+    var msg = TempData["TwoFactorMsg"] as string;
+}
+
+<div class="container py-5" style="max-width: 860px;">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Sesiones activas</h1>
+            <p class="text-secondary mb-0">Dispositivos y navegadores con sesión iniciada en su cuenta.</p>
+        </div>
+        @if (Model.Count > 1)
+        {
+            <form asp-action="RevokeOtherSessions" method="post"
+                  data-confirm="Se cerrará la sesión en todos los demás dispositivos." data-confirm-danger="true" data-confirm-ok="Cerrar las demás">
+                <button type="submit" class="btn btn-outline-danger rounded-pill px-4">Cerrar las demás</button>
+            </form>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success border-0 shadow-sm">@msg</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Dispositivo</th>
+                            <th>IP</th>
+                            <th>Inicio</th>
+                            <th>Último acceso</th>
+                            <th class="text-end pe-4">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            var isCurrent = current.HasValue && s.SessionId == current.Value;
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="text-truncate" style="max-width: 320px;" title="@s.UserAgent">@(string.IsNullOrWhiteSpace(s.UserAgent) ? "Desconocido" : s.UserAgent)</div>
+                                    @if (isCurrent)
+                                    {
+                                        <span class="badge text-bg-success rounded-pill mt-1">Esta sesión</span>
+                                    }
+                                </td>
+                                <td class="text-secondary">@(s.IpAddress ?? "—")</td>
+                                <td class="text-secondary">@s.CreadoUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-secondary">@s.UltimoAccesoUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end pe-4">
+                                    <form asp-action="RevokeSession" method="post" class="d-inline">
+                                        <input type="hidden" name="sessionId" value="@s.SessionId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                            @(isCurrent ? "Cerrar sesión" : "Revocar")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

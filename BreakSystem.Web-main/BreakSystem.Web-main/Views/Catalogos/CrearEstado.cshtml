@@ -1,0 +1,34 @@
+@model CatalogoEstadoViewModel
+@{
+    ViewData["Title"] = Model.IdEstado == 0 ? "Nuevo estado" : "Editar estado";
+    var action = Model.IdEstado == 0 ? "CrearEstado" : "EditarEstado";
+}
+
+<div class="container py-5" style="max-width: 560px;">
+    <h1 class="h4 fw-bold mb-4">@ViewData["Title"]</h1>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="@action" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="IdEstado" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="mb-3">
+                    <label asp-for="NombreEstado" class="form-label"></label>
+                    <input asp-for="NombreEstado" class="form-control" />
+                    <span asp-validation-for="NombreEstado" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="OrdenProceso" class="form-label"></label>
+                    <input asp-for="OrdenProceso" class="form-control" type="number" />
+                </div>
+                <div class="form-check mb-4">
+                    <input asp-for="Activo" class="form-check-input" />
+                    <label asp-for="Activo" class="form-check-label"></label>
+                </div>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar</button>
+                <a class="btn btn-outline-secondary rounded-pill px-4 ms-2" asp-action="Index" asp-route-tab="estados">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

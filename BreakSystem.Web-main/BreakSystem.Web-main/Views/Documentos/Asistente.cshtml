@@ -1,0 +1,170 @@
+@{
+
+    ViewData["Title"] = "Asistente IA";
+
+    var aiDisponible = ViewBag.AiDisponible as bool? ?? false;
+
+    var usaOpenAi = ViewBag.UsaOpenAi as bool? ?? false;
+
+}
+
+
+
+<div class="container py-5">
+
+    <div class="mb-4">
+
+        <h1 class="h3 fw-bold mb-1">Asistente IA para documentos</h1>
+
+        <p class="text-secondary mb-0">Módulo de inteligencia artificial integrado en BreakSystem.</p>
+
+    </div>
+
+
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center gap-2 mb-3">
+
+                        <span class="badge @(aiDisponible ? "text-bg-success" : "text-bg-secondary")">
+
+                            @(aiDisponible ? "Activo" : "No disponible")
+
+                        </span>
+
+                        @if (aiDisponible)
+
+                        {
+
+                            <span class="badge text-bg-light border">
+
+                                @(usaOpenAi ? "Proveedor: OpenAI" : "Proveedor: IA local")
+
+                            </span>
+
+                        }
+
+                    </div>
+
+                    <p class="mb-3">
+
+                        El asistente analiza documentos legales para acelerar la revisión de expedientes.
+
+                        @if (usaOpenAi)
+
+                        {
+
+                            @:Usa OpenAI para resúmenes y clasificación avanzada.
+
+                        }
+
+                        else if (aiDisponible)
+
+                        {
+
+                            @:Funciona con IA local (OCR + reglas) sin necesidad de clave externa.
+
+                        }
+
+                    </p>
+
+                    <ul class="mb-4">
+
+                        <li>Resumen automático de contratos y escritos</li>
+
+                        <li>Clasificación sugerida del tipo documental</li>
+
+                        <li>Extracción de datos clave desde PDFs e imágenes</li>
+
+                        <li>Alertas cuando falte documentación obligatoria</li>
+
+                    </ul>
+
+
+
+                    @if (aiDisponible)
+
+                    {
+
+                        <div class="border rounded-3 p-3 bg-light">
+
+                            <h2 class="h6 fw-semibold mb-2">Probar análisis</h2>
+
+                            <p class="small text-secondary mb-3">Sube un PDF o imagen (DNI, acta, solicitud) para extraer datos y generar un resumen.</p>
+
+                            <input type="file" id="ai-demo-archivo" class="d-none" accept=".pdf,.jpg,.jpeg,.png" />
+
+                            <button type="button" class="btn btn-primary rounded-pill px-4" id="btn-ai-demo">Analizar documento</button>
+
+                            <div id="ai-demo-resultado" class="mt-3 d-none"></div>
+
+                        </div>
+
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h2 class="h6 fw-semibold mb-3">OpenAI (opcional)</h2>
+
+                    <pre class="small bg-light rounded p-3 mb-0"><code>"Ai": {
+
+  "Enabled": true,
+
+  "Provider": "OpenAI"
+
+}</code></pre>
+
+                    <p class="small text-secondary mt-3 mb-0">
+
+                        Para respuestas con GPT, registre <code>Ai:ApiKey</code> en User Secrets.
+
+                        Sin clave, el sistema usa IA local automáticamente.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="mt-4">
+
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="MisDocumentos">Volver a mis documentos</a>
+
+    </div>
+
+</div>
+
+
+
+@if (aiDisponible)
+
+{
+
+    @section Scripts {
+        <script src="~/js/ai-document.js" asp-append-version="true"></script>
+    }
+
+}
+

@@ -1,0 +1,149 @@
+@model BreakSystem.Web.Models.PagedList<BreakSystem.Web.Models.Expediente>
+@{
+    ViewData["Title"] = "Expedientes";
+    var ok = TempData["ExpedienteOk"] as string;
+    _ = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId);
+    var query = ViewBag.Busqueda as string;
+    var estadoSeleccionado = ViewBag.EstadoSeleccionado as int?;
+    var estadosFiltro = ViewBag.EstadosFiltro as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Expedientes</h1>
+            <p class="text-secondary mb-0">Crea, edita y gestiona el estado de tus expedientes.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary rounded-pill px-4" asp-controller="Expedientes" asp-action="Create">Crear expediente</a>
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="EnviarDocumento">Enviar documento</a>
+            <a class="btn btn-outline-success rounded-pill px-4" asp-action="Export" asp-route-q="@query" asp-route-estadoId="@estadoSeleccionado">Exportar CSV</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ok))
+    {
+        <div class="alert @(ok.StartsWith("No se") || ok.StartsWith("Revise") || ok.StartsWith("Complete") || ok.StartsWith("Ya ") ? "alert-warning" : "alert-success") border-0 shadow-sm">@ok</div>
+    }
+
+    <form method="get" class="card border-0 shadow-sm mb-3" data-autosubmit data-autosubmit-delay="500">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="expedienteBuscar">Buscar (código o descripción)</label>
+                    <input id="expedienteBuscar" name="q" value="@query" class="form-control" placeholder="EXP-2026, divorcio..." aria-label="Buscar expedientes por código o descripción" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Estado</label>
+                    <select name="estadoId" class="form-select">
+                        <option value="">Todos</option>
+                        @if (estadosFiltro != null)
+                        {
+                            foreach (var e in estadosFiltro)
+                            {
+                                <option value="@e.Value" selected="@e.Selected">@e.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill flex-grow-1">Filtrar</button>
+                    <a class="btn btn-outline-secondary rounded-pill" asp-action="Index">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Expediente</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Creado</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model == null || Model.TotalCount == 0)
+                        {
+                            <tr>
+                                <td class="ps-4 py-4" colspan="5">
+                                    <div class="text-secondary">Aún no hay expedientes que coincidan con los filtros. Crea uno para asociar documentos.</div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var e in Model.Items)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-semibold">@e.CodigoExpediente</div>
+                                        @if (!string.IsNullOrWhiteSpace(e.Descripcion))
+                                        {
+                                            <div class="small text-secondary text-truncate" style="max-width: 360px;">@e.Descripcion</div>
+                                        }
+                                    </td>
+                                    <td>@(e.TipoExpediente?.Nombre ?? "—")</td>
+                                    <td>
+                                        <span class="badge rounded-pill text-bg-light border">@e.IdEstadoNavigation?.NombreEstado</span>
+                                    </td>
+                                    <td class="text-secondary">@e.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                            <a class="btn btn-sm btn-outline-dark rounded-pill px-3" asp-controller="Expedientes" asp-action="Details" asp-route-id="@e.IdExpediente">
+                                                Detalle
+                                            </a>
+                                            <a class="btn btn-sm btn-outline-secondary rounded-pill px-3" asp-controller="Documentos" asp-action="EnviarDocumento" asp-route-idExpediente="@e.IdExpediente">
+                                                Subir documento
+                                            </a>
+                                            @if (User.IsAdministrador() || e.IdUsuarioCreador == currentUserId)
+                                            {
+                                                <a class="btn btn-sm btn-outline-primary rounded-pill px-3" asp-controller="Expedientes" asp-action="Edit" asp-route-id="@e.IdExpediente">
+                                                    Editar
+                                                </a>
+                                            }
+                                            @if (User.IsAdministrador())
+                                            {
+                                                <a class="btn btn-sm btn-outline-danger rounded-pill px-3" asp-controller="Expedientes" asp-action="Delete" asp-route-id="@e.IdExpediente">
+                                                    Eliminar
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null && Model.TotalPages > 1)
+    {
+        <nav class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 mt-3" aria-label="Paginación de expedientes">
+            <span class="small text-secondary">
+                Mostrando @((Model.Page - 1) * Model.PageSize + 1)–@(Math.Min(Model.Page * Model.PageSize, Model.TotalCount)) de @Model.TotalCount
+            </span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-q="@query" asp-route-estadoId="@estadoSeleccionado" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize">Anterior</a>
+                </li>
+                @for (var p = 1; p <= Model.TotalPages; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-q="@query" asp-route-estadoId="@estadoSeleccionado" asp-route-page="@p" asp-route-pageSize="@Model.PageSize">@p</a>
+                    </li>
+                }
+                <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-q="@query" asp-route-estadoId="@estadoSeleccionado" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

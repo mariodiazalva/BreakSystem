@@ -1,0 +1,272 @@
+@model CalendarioViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Calendario";
+    var cultura = new CultureInfo("es-ES");
+    var msg = TempData["CalendarioMsg"] as string;
+    var hoy = DateTime.Today;
+
+    var primerDia = new DateTime(Model.Anio, Model.Mes, 1);
+    var diasEnMes = DateTime.DaysInMonth(Model.Anio, Model.Mes);
+    var offset = ((int)primerDia.DayOfWeek + 6) % 7;
+
+    var mesAnterior = primerDia.AddMonths(-1);
+    var mesSiguiente = primerDia.AddMonths(1);
+
+    var eventosPorDia = Model.Eventos
+        .GroupBy(e => e.Fecha.Date)
+        .ToDictionary(g => g.Key, g => g.ToList());
+
+    var eventosJson = System.Text.Json.JsonSerializer.Serialize(
+        Model.Eventos.Select(e => new {
+            fecha = e.Fecha.ToString("yyyy-MM-dd"),
+            titulo = e.Titulo,
+            descripcion = e.Descripcion ?? "",
+            tipo = e.Tipo,
+            color = e.Color,
+            hora = e.Fecha.TimeOfDay != TimeSpan.Zero ? e.Fecha.ToString("HH:mm") : "",
+            idExpediente = e.IdExpediente,
+            codigoExpediente = e.CodigoExpediente ?? "",
+            esPersonal = e.EsPersonal,
+            idEvento = e.IdEvento
+        }));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/flatpickr/flatpickr.min.css" asp-append-version="true" />
+}
+
+<div class="container py-5 calendario-page">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Calendario</h1>
+            <p class="text-secondary mb-0">Fechas de expedientes, audiencias y recordatorios personales.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary rounded-pill px-3" asp-action="Index" asp-route-anio="@mesAnterior.Year" asp-route-mes="@mesAnterior.Month">← Anterior</a>
+            <a class="btn btn-outline-secondary rounded-pill px-3" asp-action="Index" asp-route-anio="@hoy.Year" asp-route-mes="@hoy.Month">Hoy</a>
+            <a class="btn btn-outline-secondary rounded-pill px-3" asp-action="Index" asp-route-anio="@mesSiguiente.Year" asp-route-mes="@mesSiguiente.Month">Siguiente →</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success border-0 shadow-sm mb-4">@msg</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm calendario-card">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                        <h2 class="h5 mb-0 fw-bold text-capitalize">@Model.MesNombre</h2>
+                        <div class="calendario-leyenda small">
+                            <span class="calendario-leyenda__item"><i style="background:#2563eb"></i> Audiencia</span>
+                            <span class="calendario-leyenda__item"><i style="background:#7c3aed"></i> Personal</span>
+                            <span class="calendario-leyenda__item"><i style="background:#15803d"></i> Fundado</span>
+                        </div>
+                    </div>
+
+                    <div class="calendario-grid">
+                        @foreach (var dia in new[] { "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom" })
+                        {
+                            <div class="calendario-grid__head">@dia</div>
+                        }
+
+                        @for (var i = 0; i < offset; i++)
+                        {
+                            <div class="calendario-grid__cell calendario-grid__cell--empty"></div>
+                        }
+
+                        @for (var dia = 1; dia <= diasEnMes; dia++)
+                        {
+                            var fecha = new DateTime(Model.Anio, Model.Mes, dia);
+                            var esHoy = fecha == hoy;
+                            var tieneEventos = eventosPorDia.TryGetValue(fecha, out var evs);
+
+                            <div class="calendario-grid__cell @(esHoy ? "calendario-grid__cell--hoy" : "") @(tieneEventos ? "calendario-grid__cell--con-eventos" : "")"
+                                 data-fecha="@fecha.ToString("yyyy-MM-dd")"
+                                 role="button"
+                                 tabindex="0"
+                                 aria-label="@fecha.ToString("dddd d", cultura)">
+                                <span class="calendario-grid__num">@dia</span>
+                                @if (tieneEventos)
+                                {
+                                    <div class="calendario-grid__eventos">
+                                        @foreach (var ev in evs!.Take(2))
+                                        {
+                                            <span class="calendario-grid__chip" style="--chip-color:@ev.Color" title="@ev.Titulo">@ev.Titulo</span>
+                                        }
+                                        @if (evs!.Count > 2)
+                                        {
+                                            <span class="calendario-grid__more">+@(evs.Count - 2) más</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-4 calendario-detalle-card" id="calendarioDetalle" hidden>
+                <div class="card-body p-4">
+                    <h3 class="h6 text-uppercase text-secondary fw-semibold mb-3" id="calendarioDetalleTitulo">Eventos del día</h3>
+                    <ul class="list-unstyled mb-0" id="calendarioDetalleLista"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Nuevo recordatorio</h2>
+                    <form asp-action="CrearEvento" method="post">
+                        <input type="hidden" name="anio" value="@Model.Anio" />
+                        <input type="hidden" name="mes" value="@Model.Mes" />
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="NuevoEvento.Titulo" class="form-label"></label>
+                            <input asp-for="NuevoEvento.Titulo" class="form-control" placeholder="Ej. Llamar al cliente" />
+                            <span asp-validation-for="NuevoEvento.Titulo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-7">
+                                <label asp-for="NuevoEvento.Fecha" class="form-label"></label>
+                                <div class="calendario-picker-wrap">
+                                    <input asp-for="NuevoEvento.Fecha" type="text"
+                                           class="form-control calendario-picker-fecha"
+                                           placeholder="Seleccione fecha"
+                                           autocomplete="off"
+                                           value="@(Model.NuevoEvento.Fecha?.ToString("yyyy-MM-dd"))" />
+                                    <span class="calendario-picker-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-5">
+                                <label asp-for="NuevoEvento.Hora" class="form-label"></label>
+                                <div class="calendario-picker-wrap">
+                                    <input asp-for="NuevoEvento.Hora" type="text"
+                                           class="form-control calendario-picker-hora"
+                                           placeholder="--:--"
+                                           autocomplete="off"
+                                           value="@(Model.NuevoEvento.Hora?.ToString(@"HH\:mm"))" />
+                                    <span class="calendario-picker-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NuevoEvento.Tipo" class="form-label"></label>
+                            <select asp-for="NuevoEvento.Tipo" class="form-select" id="nuevoEventoTipo">
+                                <option value="Recordatorio">Recordatorio</option>
+                                <option value="Reunion">Reunión</option>
+                                <option value="Plazo">Plazo legal</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NuevoEvento.Color" class="form-label"></label>
+                            <div class="calendario-color-picker">
+                                <input asp-for="NuevoEvento.Color" type="color" class="form-control form-control-color calendario-color-picker__input" id="nuevoEventoColor" />
+                                <div class="calendario-color-picker__presets" role="group" aria-label="Colores sugeridos">
+                                    @{
+                                        var coloresPreset = new[] {
+                                            ("#7c3aed", "Morado"),
+                                            ("#2563eb", "Azul"),
+                                            ("#0891b2", "Cian"),
+                                            ("#15803d", "Verde"),
+                                            ("#dc2626", "Rojo"),
+                                            ("#c2410c", "Naranja"),
+                                            ("#475569", "Gris")
+                                        };
+                                    }
+                                    @foreach (var (hex, nombre) in coloresPreset)
+                                    {
+                                        var activo = string.Equals(Model.NuevoEvento.Color, hex, StringComparison.OrdinalIgnoreCase);
+                                        <button type="button"
+                                                class="calendario-color-picker__swatch @(activo ? "calendario-color-picker__swatch--activo" : "")"
+                                                data-color="@hex"
+                                                style="background:@hex"
+                                                title="@nombre"
+                                                aria-label="@nombre"
+                                                aria-pressed="@(activo ? "true" : "false")"></button>
+                                    }
+                                </div>
+                            </div>
+                            <span asp-validation-for="NuevoEvento.Color" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NuevoEvento.IdExpediente" class="form-label"></label>
+                            <select asp-for="NuevoEvento.IdExpediente" asp-items="ViewBag.ExpedientesSelect" class="form-select">
+                                <option value="">— Sin vincular —</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NuevoEvento.Descripcion" class="form-label"></label>
+                            <textarea asp-for="NuevoEvento.Descripcion" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rounded-pill w-100">Agregar al calendario</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Próximos en el mes</h2>
+                    @if (Model.Eventos.Count == 0)
+                    {
+                        <p class="text-secondary small mb-0">No hay eventos en este mes.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled calendario-proximos mb-0">
+                            @foreach (var ev in Model.Eventos.Where(e => e.Fecha.Date >= hoy).Take(6))
+                            {
+                                <li class="calendario-proximos__item">
+                                    <span class="calendario-proximos__fecha">@ev.Fecha.ToString("dd MMM", cultura)</span>
+                                    <span class="calendario-proximos__dot" style="background:@ev.Color"></span>
+                                    <div class="calendario-proximos__body">
+                                        <div class="fw-semibold small">@ev.Titulo</div>
+                                        @if (ev.IdExpediente.HasValue)
+                                        {
+                                            <a class="small" asp-controller="Expedientes" asp-action="Details" asp-route-id="@ev.IdExpediente">Ver expediente</a>
+                                        }
+                                        @if (ev.EsPersonal && ev.IdEvento.HasValue)
+                                        {
+                                            <a class="btn btn-link btn-sm p-0 ms-1" asp-action="EditarEvento" asp-route-id="@ev.IdEvento" asp-route-anio="@Model.Anio" asp-route-mes="@Model.Mes">Editar</a>
+                                            <form asp-action="EliminarEvento" method="post" class="d-inline ms-1">
+                                                <input type="hidden" name="idEvento" value="@ev.IdEvento" />
+                                                <input type="hidden" name="anio" value="@Model.Anio" />
+                                                <input type="hidden" name="mes" value="@Model.Mes" />
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Eliminar</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script type="application/json" id="calendario-eventos-data">@Html.Raw(eventosJson)</script>
+    <script src="~/lib/flatpickr/flatpickr.min.js" asp-append-version="true"></script>
+    <script src="~/lib/flatpickr/es.js" asp-append-version="true"></script>
+    <script src="~/js/calendario.js" asp-append-version="true"></script>
+}

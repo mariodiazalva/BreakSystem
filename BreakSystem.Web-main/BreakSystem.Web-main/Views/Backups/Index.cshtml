@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Respaldo de datos";
+}
+
+<div class="container py-5" style="max-width: 640px;">
+    <h1 class="h3 fw-bold mb-2">Respaldo de datos</h1>
+    <p class="text-secondary mb-4">
+        Descargue un archivo ZIP con exportación JSON de despachos, usuarios (sin contraseñas),
+        expedientes y catálogos. Útil para auditoría o migración.
+    </p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <ul class="mb-4">
+                <li><code>tenants.json</code>, <code>roles.json</code>, <code>usuarios.json</code></li>
+                <li><code>expedientes.json</code>, <code>catalogos.json</code>, <code>meta.json</code></li>
+            </ul>
+            <form asp-action="Download" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Descargar respaldo ZIP</button>
+                <a class="btn btn-outline-secondary rounded-pill px-4 ms-2" asp-controller="Admin" asp-action="Index">Volver</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,57 @@
+@model MiPerfilViewModel
+@{
+    ViewData["Title"] = "Mi perfil";
+    var msg = TempData["PerfilMsg"] as string;
+}
+
+<div class="container py-5" style="max-width: 720px;">
+    <h1 class="h3 fw-bold mb-1">Mi perfil</h1>
+    <p class="text-secondary mb-4">Actualice su nombre y gestione la seguridad de su cuenta.</p>
+
+    @if (!string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success border-0 shadow-sm">@msg</div>
+    }
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <form asp-action="Perfil" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label fw-semibold"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Correo" class="form-label fw-semibold"></label>
+                    <input asp-for="Correo" class="form-control" readonly disabled />
+                    <div class="form-text">El correo solo puede cambiarlo un administrador.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Rol" class="form-label fw-semibold"></label>
+                    <input asp-for="Rol" class="form-control" readonly disabled />
+                </div>
+
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div>
+                <div class="fw-semibold">Contraseña</div>
+                <p class="small text-secondary mb-0">Cambie su contraseña cuando lo necesite.</p>
+            </div>
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="CambiarMiPassword">Cambiar contraseña</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

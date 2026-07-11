@@ -1,0 +1,66 @@
+@model BreakSystem.Web.Models.Expediente
+@{
+    ViewData["Title"] = "Eliminar expediente";
+    var docsPendientes = ViewBag.DocumentosPendientesCount as int? ?? 0;
+    var versiones = ViewBag.DocumentoVersionesCount as int? ?? 0;
+    var eventosCalendario = ViewBag.EventosCalendarioCount as int? ?? 0;
+    var conyuges = ViewBag.ConyugesCount as int? ?? 0;
+    var pagos = ViewBag.PagosCount as int? ?? 0;
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Eliminar expediente</h1>
+            <p class="text-secondary mb-0">Se borrarán el expediente y todos sus datos asociados. Esta acción no se puede deshacer.</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Volver</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 border-danger border-opacity-25">
+                <div class="card-body p-4 p-md-5">
+                    <div class="alert alert-warning border-0 mb-4" role="alert">
+                        ¿Confirma que desea eliminar permanentemente este expediente?
+                    </div>
+
+                    <h2 class="h5 mb-3 fw-bold">@Model.CodigoExpediente</h2>
+
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4">Tipo</dt>
+                        <dd class="col-sm-8">@(Model.TipoExpediente?.Nombre ?? "—")</dd>
+
+                        <dt class="col-sm-4">Estado</dt>
+                        <dd class="col-sm-8">@(Model.IdEstadoNavigation?.NombreEstado ?? "—")</dd>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Descripcion))
+                        {
+                            <dt class="col-sm-4">Descripción</dt>
+                            <dd class="col-sm-8">@Model.Descripcion</dd>
+                        }
+
+                        <dt class="col-sm-4">Creado por</dt>
+                        <dd class="col-sm-8">
+                            @(Model.IdUsuarioCreadorNavigation?.Nombre ?? "—")
+                            <span class="text-secondary">(@(Model.IdUsuarioCreadorNavigation?.Correo ?? "—"))</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Registrado</dt>
+                        <dd class="col-sm-8">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+                    </dl>
+
+                    <p class="small text-secondary mt-4 mb-0">
+                        También se eliminarán: @docsPendientes documento(s) en trámite, @versiones versión(es) de documento, @eventosCalendario evento(s) de calendario, @conyuges cónyuge(s) y @pagos pago(s) vinculados.
+                    </p>
+
+                    <form asp-action="Delete" asp-route-id="@Model.IdExpediente" method="post" class="d-flex flex-wrap gap-2 mt-4 pt-4 border-top"
+                          onsubmit="return confirm('¿Eliminar este expediente de forma permanente?');">
+                        <button type="submit" class="btn btn-danger rounded-pill px-4">Eliminar definitivamente</button>
+                        <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Details" asp-route-id="@Model.IdExpediente">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

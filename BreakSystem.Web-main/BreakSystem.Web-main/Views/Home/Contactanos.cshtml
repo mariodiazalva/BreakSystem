@@ -1,0 +1,52 @@
+@model ContactViewModel
+@{
+    ViewData["Title"] = "Contáctanos";
+    var ok = TempData["ContactOk"] as string;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <h1 class="h3 fw-bold mb-1">Contáctanos</h1>
+            <p class="text-secondary mb-4">¿Tiene dudas sobre BreakSystem o necesita soporte? Escríbanos y le responderemos a la brevedad.</p>
+
+            @if (!string.IsNullOrWhiteSpace(ok))
+            {
+                <div class="alert alert-success border-0 shadow-sm">@ok</div>
+            }
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="Contactanos" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Nombre" class="form-label fw-semibold"></label>
+                            <input asp-for="Nombre" class="form-control" />
+                            <span asp-validation-for="Nombre" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Correo" class="form-label fw-semibold"></label>
+                            <input asp-for="Correo" class="form-control" type="email" />
+                            <span asp-validation-for="Correo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Mensaje" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Mensaje" class="form-control" rows="5"></textarea>
+                            <span asp-validation-for="Mensaje" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Enviar mensaje</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

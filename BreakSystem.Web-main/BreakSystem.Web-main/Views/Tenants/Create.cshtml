@@ -1,0 +1,36 @@
+@model TenantFormViewModel
+@{
+    ViewData["Title"] = Model.IdTenant == 0 ? "Nuevo despacho" : "Editar despacho";
+    var action = Model.IdTenant == 0 ? "Create" : "Edit";
+}
+
+<div class="container py-5" style="max-width: 560px;">
+    <h1 class="h4 fw-bold mb-4">@ViewData["Title"]</h1>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="@action" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="IdTenant" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="mb-3">
+                    <label asp-for="Codigo" class="form-label"></label>
+                    <input asp-for="Codigo" class="form-control" placeholder="ej. despacho-norte" />
+                    <span asp-validation-for="Codigo" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+                <div class="form-check mb-4">
+                    <input asp-for="Activo" class="form-check-input" />
+                    <label asp-for="Activo" class="form-check-label"></label>
+                    <span asp-validation-for="Activo" class="text-danger small d-block"></span>
+                </div>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar</button>
+                <a class="btn btn-outline-secondary rounded-pill px-4 ms-2" asp-action="Index">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

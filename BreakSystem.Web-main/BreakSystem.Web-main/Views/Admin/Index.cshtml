@@ -1,0 +1,188 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Estadísticas";
+    var esAsistente = User.IsAsistente();
+    var esAdmin = User.IsAdministrador();
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Estadísticas</h1>
+            <p class="text-secondary mb-0">
+                @if (esAsistente)
+                {
+                    @:Consulta el estado de tus documentos enviados y gestiona tus expedientes.
+                }
+                else
+                {
+                    @:Panel de control con métricas operativas y accesos rápidos.
+                }
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary rounded-pill px-4" asp-controller="Documentos" asp-action="EnviarDocumento">Enviar documento</a>
+            <a class="btn btn-outline-primary rounded-pill px-4" asp-controller="Admin" asp-action="DocumentosPendientes">
+                @(esAsistente ? "Mis documentos" : "Pendientes")
+            </a>
+            @if (esAdmin)
+            {
+                <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Catalogos" asp-action="Index">Catálogos</a>
+                <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Auditoria" asp-action="Index">Auditoría</a>
+                <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Usuarios" asp-action="Create">Registrar usuario</a>
+                <a class="btn btn-outline-success rounded-pill px-4" asp-controller="Admin" asp-action="ExportDashboard">Exportar CSV</a>
+                <a class="btn btn-outline-danger rounded-pill px-4" asp-controller="Admin" asp-action="ExportDashboardPdf">Exportar PDF</a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["AdminMsg"] is string globalMsg && !string.IsNullOrWhiteSpace(globalMsg))
+    {
+        <div class="alert alert-success border-0 shadow-sm mb-3">@globalMsg</div>
+    }
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="small text-secondary">@(esAsistente ? "En espera" : "Pendientes")</div>
+                    <div class="display-6 fw-bold">@Model.Pendientes</div>
+                    <div class="small text-secondary mt-1">@(esAsistente ? "Por confirmar" : "Por aprobar")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="small text-secondary">@(esAsistente ? "Confirmados hoy" : "Aprobados hoy")</div>
+                    <div class="display-6 fw-bold text-success">@Model.AprobadosHoy</div>
+                    <div class="small text-secondary mt-1">Semana: @Model.AprobadosSemana</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="small text-secondary">@(esAsistente ? "No aceptados hoy" : "Rechazados hoy")</div>
+                    <div class="display-6 fw-bold text-danger">@Model.RechazadosHoy</div>
+                    <div class="small text-secondary mt-1">Semana: @Model.RechazadosSemana</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="small text-secondary">Total documentos</div>
+                    <div class="display-6 fw-bold">@Model.TotalDocumentos</div>
+                    <div class="small text-secondary mt-1">@(esAsistente ? "Tus envíos históricos" : "En el sistema")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (esAdmin && (Model.TotalUsuariosActivos.HasValue || Model.TotalExpedientesActivos.HasValue))
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="small text-secondary">Usuarios activos</div>
+                            <div class="h3 mb-0 fw-bold">@Model.TotalUsuariosActivos</div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-primary rounded-pill" asp-controller="Usuarios" asp-action="Index">Gestionar</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="small text-secondary">Expedientes activos</div>
+                            <div class="h3 mb-0 fw-bold">@Model.TotalExpedientesActivos</div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-primary rounded-pill" asp-controller="Expedientes" asp-action="Index">Ver expedientes</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (esAdmin)
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h6 fw-semibold mb-3">Altas de expedientes (últimos 6 meses)</h2>
+                        <div class="dashboard-chart dashboard-chart--bar">
+                            <canvas id="chartMeses"
+                                    data-labels='@Html.Raw(Json.Serialize(Model.MesesLabels))'
+                                    data-values='@Html.Raw(Json.Serialize(Model.MesesData))'
+                                    aria-label="Gráfico de altas de expedientes por mes"
+                                    role="img"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h6 fw-semibold mb-3">Expedientes por estado</h2>
+                        <div class="dashboard-chart dashboard-chart--doughnut">
+                            <canvas id="chartEstados"
+                                    data-labels='@Html.Raw(Json.Serialize(Model.EstadosLabels))'
+                                    data-values='@Html.Raw(Json.Serialize(Model.EstadosData))'
+                                    aria-label="Gráfico circular de expedientes por estado"
+                                    role="img"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        @if (esAdmin)
+        {
+            <div class="col-md-3">
+                <a class="admin-tile" asp-controller="Usuarios" asp-action="Index">
+                    <div class="admin-tile__title">Usuarios</div>
+                    <div class="admin-tile__text">Gestión de cuentas y roles</div>
+                </a>
+            </div>
+        }
+        <div class="col-md-3">
+            <a class="admin-tile" asp-controller="Admin" asp-action="DocumentosPendientes">
+                <div class="admin-tile__title">@(esAsistente ? "Mis documentos" : "Aprobación")</div>
+                <div class="admin-tile__text">@(esAsistente ? "Estado de tus envíos" : "Revisar documentos enviados")</div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a class="admin-tile" asp-controller="Expedientes" asp-action="Index">
+                <div class="admin-tile__title">Expedientes</div>
+                <div class="admin-tile__text">@(esAsistente ? "Tus expedientes registrados" : "Ver y administrar expedientes")</div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a class="admin-tile" asp-controller="Documentos" asp-action="EnviarDocumento">
+                <div class="admin-tile__title">Enviar documento</div>
+                <div class="admin-tile__text">Subir un nuevo archivo al sistema</div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a class="admin-tile" asp-controller="Calendario" asp-action="Index">
+                <div class="admin-tile__title">Calendario</div>
+                <div class="admin-tile__text">Fechas de audiencias, plazos y recordatorios</div>
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (esAdmin)
+    {
+        <script src="~/lib/chart/chart.umd.min.js" asp-append-version="true"></script>
+        <script src="~/js/dashboard-charts.js" asp-append-version="true"></script>
+    }
+}

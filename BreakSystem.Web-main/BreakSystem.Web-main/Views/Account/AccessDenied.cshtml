@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Acceso denegado";
+    Layout = "_LayoutAuth";
+}
+
+<div class="auth-backdrop" aria-hidden="true"></div>
+
+<main class="auth-main">
+    <section class="auth-card" aria-labelledby="denied-heading">
+        <header class="auth-card__header">
+            <div class="auth-mark auth-mark--warn" aria-hidden="true">!</div>
+            <h1 id="denied-heading" class="auth-title">Acceso denegado</h1>
+            <p class="auth-subtitle">No tiene permisos para ver este recurso.</p>
+        </header>
+        <div class="auth-denied-actions">
+            <a class="auth-submit auth-submit--secondary" asp-controller="Home" asp-action="Index">Ir al panel</a>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="auth-inline-form">
+                <button type="submit" class="auth-submit">Cerrar sesión</button>
+            </form>
+        </div>
+    </section>
+</main>

@@ -1,0 +1,347 @@
+@model ExpedienteDetalleViewModel
+@{
+    ViewData["Title"] = $"Expediente {Model.Expediente.CodigoExpediente}";
+    var ok = TempData["ExpedienteOk"] as string;
+    var e = Model.Expediente;
+}
+
+<div class="container py-5" data-expediente-ai data-expediente-id="@e.IdExpediente">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item"><a asp-action="Index">Expedientes</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@e.CodigoExpediente</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-1 fw-bold">@e.CodigoExpediente</h1>
+            <p class="text-secondary mb-0">
+                @e.TipoExpediente?.Nombre · 
+                <span class="badge rounded-pill text-bg-light border">@e.IdEstadoNavigation?.NombreEstado</span>
+                @if (!e.Activo)
+                {
+                    <span class="badge text-bg-secondary ms-1">Inactivo</span>
+                }
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-secondary rounded-pill px-3" asp-action="Index">Lista</a>
+            <a class="btn btn-outline-success rounded-pill px-3" asp-action="ExportPdf" asp-route-id="@e.IdExpediente">Exportar PDF</a>
+            <a class="btn btn-primary rounded-pill px-4" asp-controller="Documentos" asp-action="EnviarDocumento" asp-route-idExpediente="@e.IdExpediente">Subir documento</a>
+            @if (Model.CanGestionar)
+            {
+                <a class="btn btn-outline-primary rounded-pill px-4" asp-action="Edit" asp-route-id="@e.IdExpediente">Editar datos</a>
+            }
+            @if (User.IsAdministrador())
+            {
+                <a class="btn btn-outline-danger rounded-pill px-4" asp-action="Delete" asp-route-id="@e.IdExpediente">Eliminar</a>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ok))
+    {
+        <div class="alert @(ok.StartsWith("Revise") || ok.StartsWith("Complete") || ok.StartsWith("Ya ") || ok.StartsWith("No se") ? "alert-warning" : "alert-success") border-0 shadow-sm mb-4">@ok</div>
+    }
+
+    <div class="card border-0 shadow-sm mb-4 border-start border-4 border-info">
+        <div class="card-body p-4">
+            <h2 class="h6 text-uppercase text-secondary fw-semibold mb-2">Validación inteligente de requisitos</h2>
+            <div id="ai-validacion-expediente" class="small">
+                @if (Model.ValidacionRequisitos is { } validacion)
+                {
+                    var badgeVal = validacion.Completo ? "success" : "warning";
+                    <div class="alert alert-@badgeVal border-0 small mb-2">
+                        <strong>@validacion.Estado</strong>: @validacion.Mensaje
+                    </div>
+                    @if (validacion.DocumentosFaltantes.Count > 0)
+                    {
+                        <p class="small text-secondary mb-0">Faltantes: @string.Join(", ", validacion.DocumentosFaltantes)</p>
+                    }
+                }
+                else
+                {
+                    <span class="text-secondary">Verificando expediente…</span>
+                }
+            </div>
+            <div class="mt-3">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="btn-generar-observacion">Generar observación administrativa</button>
+                <p class="small text-secondary mt-2 mb-0" id="ai-observacion-expediente"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Resumen del caso</h2>
+                    <dl class="row mb-0 small expediente-meta">
+                        <dt class="col-sm-4">Registrado</dt>
+                        <dd class="col-sm-8">@e.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        @if (!string.IsNullOrWhiteSpace(e.Descripcion))
+                        {
+                            <dt class="col-sm-4">Descripción</dt>
+                            <dd class="col-sm-8">@e.Descripcion</dd>
+                        }
+
+                        @if (e.FechaAudiencia.HasValue)
+                        {
+                            <dt class="col-sm-4">Audiencia</dt>
+                            <dd class="col-sm-8">@e.FechaAudiencia.Value.ToString("dd/MM/yyyy")</dd>
+                        }
+                        @if (e.FechaDisolucion.HasValue)
+                        {
+                            <dt class="col-sm-4">Disolución</dt>
+                            <dd class="col-sm-8">@e.FechaDisolucion.Value.ToString("dd/MM/yyyy")</dd>
+                        }
+                        @if (e.FechaMatrimonio.HasValue)
+                        {
+                            <dt class="col-sm-4">Matrimonio</dt>
+                            <dd class="col-sm-8">@e.FechaMatrimonio.Value.ToString("dd/MM/yyyy")</dd>
+                        }
+
+                        <dt class="col-sm-4">Creado por</dt>
+                        <dd class="col-sm-8">@Model.CreadorNombre <span class="text-secondary">(@Model.CreadorCorreo)</span></dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 text-uppercase text-secondary fw-semibold mb-0">Documentos en trámite</h2>
+                        <span class="badge text-bg-light border">@Model.DocumentosEnTramite.Count mostrados</span>
+                    </div>
+                    @if (Model.DocumentosEnTramite.Count == 0)
+                    {
+                        <p class="text-secondary small mb-0">No hay documentos asociados a este expediente.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Tipo</th>
+                                        <th>Archivo</th>
+                                        <th>Versión</th>
+                                        <th>Enviado por</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var d in Model.DocumentosEnTramite)
+                                {
+                                    var puedeDescargar = User.IsAdministrador() || d.IdUsuarioEnvia == CurrentUser.GetIdOrZero(User);
+                                    <tr>
+                                        <td class="text-nowrap small">@d.FechaSubida.ToString("dd/MM/yy HH:mm")</td>
+                                        <td class="small">@(d.TipoDocumentoNombre ?? "—")</td>
+                                        <td class="small">
+                                            @if (puedeDescargar)
+                                            {
+                                                <a asp-controller="Documentos" asp-action="Descargar" asp-route-id="@d.IdDocumentoPendiente">@d.NombreArchivo</a>
+                                            }
+                                            else
+                                            {
+                                                <span title="Solo el remitente o un administrador puede descargar.">@d.NombreArchivo</span>
+                                            }
+                                        </td>
+                                        <td class="small">
+                                            @if (d.Version > 0)
+                                            {
+                                                <span class="badge text-bg-secondary">v@d.Version</span>
+                                                <a class="small ms-1" asp-controller="Documentos" asp-action="Versiones"
+                                                   asp-route-idExpediente="@Model.Expediente.IdExpediente"
+                                                   asp-route-idTipoDocumento="@d.IdTipoDocumento">Historial</a>
+                                            }
+                                            else
+                                            {
+                                                <a class="small" asp-controller="Documentos" asp-action="Versiones"
+                                                   asp-route-idExpediente="@Model.Expediente.IdExpediente"
+                                                   asp-route-idTipoDocumento="@d.IdTipoDocumento">Ver versiones</a>
+                                            }
+                                        </td>
+                                        <td class="small text-secondary">@(d.EnviadoPorCorreo ?? "—")</td>
+                                        <td><span class="badge @DocBadge(d.Estado)">@d.Estado</span></td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Actividad e historial</h2>
+                    @if (Model.Historial.Count == 0)
+                    {
+                        <p class="text-secondary small mb-0">Aún no hay eventos registrados en el historial.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled expediente-timeline mb-0">
+                            @foreach (var h in Model.Historial)
+                            {
+                                <li class="expediente-timeline__item">
+                                    <div class="expediente-timeline__dot" aria-hidden="true"></div>
+                                    <div class="expediente-timeline__body">
+                                        <div class="small text-secondary">@h.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+                                        <div class="fw-semibold">@h.Accion</div>
+                                        <div class="small text-secondary">@h.UsuarioNombre@if (!string.IsNullOrEmpty(h.UsuarioCorreo)) { <text> · @h.UsuarioCorreo</text> }</div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Cónyuges / partes</h2>
+                    @if (Model.Conyuges.Count == 0)
+                    {
+                        <p class="text-secondary small mb-3">Sin personas registradas aún.</p>
+                    }
+                    else
+                    {
+                        @foreach (var c in Model.Conyuges)
+                        {
+                            <div class="border rounded-3 p-3 mb-2 bg-body-tertiary">
+                                <div class="fw-semibold">@c.Nombres</div>
+                                <div class="small text-secondary">DNI @c.Dni · Nac. @c.FechaNacimiento.ToString("dd/MM/yyyy")</div>
+                                <div class="small">@c.Direccion</div>
+                                @if (!string.IsNullOrWhiteSpace(c.Correo))
+                                {
+                                    <div class="small"><a href="mailto:@c.Correo">@c.Correo</a></div>
+                                }
+                                @if (Model.CanGestionar)
+                                {
+                                    <form asp-action="EliminarConyuge" method="post" class="mt-2 d-inline"
+                                          onsubmit="return confirm('¿Desactivar este registro de cónyuge?');">
+                                        <input type="hidden" name="idConyuge" value="@c.IdConyuge" />
+                                        <input type="hidden" name="idExpediente" value="@e.IdExpediente" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Quitar</button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                    }
+
+                    @if (Model.CanGestionar)
+                    {
+                        <hr class="my-3" />
+                        <div class="mb-3">
+                            <input type="file" id="ocr-file-conyuge" class="visually-hidden" accept=".pdf,.jpg,.jpeg,.png" />
+                            <label for="ocr-file-conyuge" class="btn btn-sm btn-outline-info rounded-pill mb-0" role="button">
+                                Escanear documento (OCR)
+                            </label>
+                            <div id="ocr-panel-conyuge" class="mt-2 d-none"></div>
+                        </div>
+                        <form asp-action="AgregarConyuge" method="post" class="needs-validation">
+                            <input type="hidden" asp-for="FormConyuge.IdExpediente" />
+                            <div class="mb-2">
+                                <label asp-for="FormConyuge.Nombres" class="form-label small fw-semibold mb-1"></label>
+                                <input asp-for="FormConyuge.Nombres" class="form-control form-control-sm" />
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label asp-for="FormConyuge.Dni" class="form-label small fw-semibold mb-1"></label>
+                                    <input asp-for="FormConyuge.Dni" class="form-control form-control-sm" inputmode="numeric" maxlength="8" placeholder="12345678" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="FormConyuge.FechaNacimiento" class="form-label small fw-semibold mb-1"></label>
+                                    <input asp-for="FormConyuge.FechaNacimiento" type="date" class="form-control form-control-sm" />
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="FormConyuge.Direccion" class="form-label small fw-semibold mb-1"></label>
+                                <input asp-for="FormConyuge.Direccion" class="form-control form-control-sm" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="FormConyuge.Correo" class="form-label small fw-semibold mb-1"></label>
+                                <input asp-for="FormConyuge.Correo" class="form-control form-control-sm" />
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary rounded-pill w-100">Agregar persona</button>
+                        </form>
+                    }
+                    else if (Model.Conyuges.Count > 0)
+                    {
+                        <p class="small text-secondary mb-0 mt-2">Solo la persona que creó el expediente o un administrador puede modificar estos datos.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Pagos</h2>
+                    @if (Model.Pagos.Count == 0)
+                    {
+                        <p class="text-secondary small mb-3">Sin pagos registrados.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var p in Model.Pagos)
+                            {
+                                <li class="list-group-item px-0 bg-transparent border-0 border-bottom py-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-semibold">@(p.IdTipoPagoNavigation?.Nombre ?? $"Tipo #{p.IdTipoPago}")</span>
+                                        <span class="text-secondary small">@p.FechaPago.ToString("dd/MM/yy")</span>
+                                    </div>
+                                    <div class="small">Voucher <code>@p.CodigoVoucher</code></div>
+                                    <div class="fw-bold text-success">S/ @p.Monto.ToString("N2")</div>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    @if (Model.CanGestionar)
+                    {
+                        <form asp-action="RegistrarPago" method="post">
+                            <input type="hidden" asp-for="FormPago.IdExpediente" />
+                            <div class="mb-2">
+                                <label asp-for="FormPago.IdTipoPago" class="form-label small fw-semibold mb-1"></label>
+                                <select asp-for="FormPago.IdTipoPago" class="form-select form-select-sm" asp-items="ViewBag.TiposPagoSelect">
+                                    <option value="">Seleccione…</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="FormPago.Monto" class="form-label small fw-semibold mb-1"></label>
+                                <input asp-for="FormPago.Monto" class="form-control form-control-sm" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="FormPago.CodigoVoucher" class="form-label small fw-semibold mb-1"></label>
+                                <input asp-for="FormPago.CodigoVoucher" class="form-control form-control-sm" autocomplete="off" />
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-success rounded-pill w-100">Registrar pago</button>
+                        </form>
+                        <p class="small text-secondary mt-2 mb-0">La base permite un pago activo por tipo de trámite (según configuración).</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string DocBadge(string estado) => estado switch
+    {
+        "Aprobado" => "text-bg-success",
+        "Rechazado" => "text-bg-danger",
+        "En revisión" => "text-bg-info",
+        _ => "text-bg-warning"
+    };
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/ai-document.js" asp-append-version="true"></script>
+}

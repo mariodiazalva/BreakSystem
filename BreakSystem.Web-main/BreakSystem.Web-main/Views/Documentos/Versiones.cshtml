@@ -1,0 +1,72 @@
+@model BreakSystem.Web.Models.DocumentoVersionesViewModel
+@{
+    ViewData["Title"] = "Historial de versiones";
+}
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Expedientes" asp-action="Index">Expedientes</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Expedientes" asp-action="Details" asp-route-id="@Model.IdExpediente">@Model.CodigoExpediente</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Versiones</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Historial de versiones</h1>
+            <p class="text-secondary mb-0">
+                Expediente <strong>@Model.CodigoExpediente</strong> · @Model.TipoDocumentoNombre
+            </p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="Asistente">Asistente IA</a>
+    </div>
+
+    <partial name="_AiDocumentPanel" model="Model" />
+
+    @if (Model.Versiones.Count == 0)
+    {
+        <div class="alert alert-light border shadow-sm">
+            Aún no hay versiones registradas para este tipo de documento en el expediente.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Versión</th>
+                            <th>Archivo</th>
+                            <th>Fecha (UTC)</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var v in Model.Versiones)
+                    {
+                        <tr>
+                            <td class="ps-4"><span class="badge text-bg-secondary">v@v.Version</span></td>
+                            <td>@v.NombreArchivo</td>
+                            <td class="text-secondary small">@v.CreadoUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="text-end pe-4">
+                                @if (v.IdDocumentoPendiente.HasValue)
+                                {
+                                    <a class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                       asp-action="Descargar"
+                                       asp-route-id="@v.IdDocumentoPendiente">Descargar</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/ai-document.js" asp-append-version="true"></script>
+}

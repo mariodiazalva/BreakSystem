@@ -1,0 +1,67 @@
+@model BreakSystem.Web.Models.Usuario
+@{
+    ViewData["Title"] = "Eliminar usuario";
+    var inicial = string.IsNullOrWhiteSpace(Model.Nombre)
+        ? "?"
+        : Model.Nombre.Trim()[0].ToString().ToUpperInvariant();
+    var rolNombre = Model.IdRolNavigation?.NombreRol ?? "Sin rol";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Eliminar usuario</h1>
+            <p class="text-secondary mb-0">Esta accion no se puede deshacer.</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Volver</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 border-danger border-opacity-25">
+                <div class="card-body p-4 p-md-5">
+                    <div class="alert alert-warning border-0 mb-4" role="alert">
+                        Confirma que desea eliminar permanentemente esta cuenta?
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="users-avatar users-avatar--lg" aria-hidden="true">@inicial</span>
+                        <div>
+                            <h2 class="h5 mb-1 fw-bold">@Model.Nombre</h2>
+                            <p class="text-secondary mb-0">@Model.Correo</p>
+                        </div>
+                    </div>
+
+                    <dl class="row mb-0 users-detail-list">
+                        <dt class="col-sm-4">Rol</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge rounded-pill text-bg-light border users-role-badge">@rolNombre</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Estado</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Activo)
+                            {
+                                <span class="badge rounded-pill text-bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill text-bg-secondary">Inactivo</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Registro</dt>
+                        <dd class="col-sm-8">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+                    </dl>
+
+                    <form asp-action="Delete" asp-route-id="@Model.IdUsuario" method="post" class="d-flex flex-wrap gap-2 mt-4 pt-4 border-top"
+                          onsubmit="return confirm('Eliminar este usuario de forma permanente?');">
+                        <input type="hidden" asp-for="IdUsuario" />
+                        <button type="submit" class="btn btn-danger rounded-pill px-4">Eliminar definitivamente</button>
+                        <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,80 @@
+@model EditarExpedienteViewModel
+@{
+    ViewData["Title"] = "Editar expediente";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Editar expediente</h1>
+            <p class="text-secondary mb-0">Actualiza la información y estado del expediente.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Expedientes" asp-action="Index">Volver</a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post" novalidate>
+                        <input type="hidden" asp-for="IdExpediente" />
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="row g-3 mb-1">
+                            <div class="col-md-6">
+                                <label asp-for="CodigoExpediente" class="form-label fw-semibold"></label>
+                                <input asp-for="CodigoExpediente" class="form-control" disabled />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FechaRegistro" class="form-label fw-semibold"></label>
+                                <input class="form-control" value="@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")" disabled />
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6">
+                                <label asp-for="IdTipoExpediente" class="form-label fw-semibold"></label>
+                                <select asp-for="IdTipoExpediente" class="form-select" asp-items="ViewBag.TiposExpediente"></select>
+                                <span asp-validation-for="IdTipoExpediente" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="IdEstado" class="form-label fw-semibold"></label>
+                                <select asp-for="IdEstado" class="form-select" asp-items="ViewBag.EstadosExpediente"></select>
+                                <span asp-validation-for="IdEstado" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 mb-4">
+                            <label asp-for="Descripcion" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Descripcion" class="form-control" rows="3" placeholder="Detalle del caso (opcional)"></textarea>
+                            <span asp-validation-for="Descripcion" class="text-danger"></span>
+                        </div>
+
+                        @if (User.IsAdministrador())
+                        {
+                            <div class="mb-3">
+                                <label asp-for="IdUsuarioCliente" class="form-label fw-semibold"></label>
+                                <select asp-for="IdUsuarioCliente" asp-items="ViewBag.ClientesSelect" class="form-select">
+                                    <option value="">— Sin cliente en portal —</option>
+                                </select>
+                                <div class="form-text">El cliente podrá consultar este expediente y subir documentos.</div>
+                            </div>
+                        }
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar</button>
+                            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Expedientes" asp-action="Index">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

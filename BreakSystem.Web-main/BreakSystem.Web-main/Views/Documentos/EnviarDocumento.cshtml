@@ -1,0 +1,93 @@
+@model EnviarDocumentoViewModel
+@{
+    ViewData["Title"] = "Enviar documento";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Enviar documento a aprobación</h1>
+            <p class="text-secondary mb-0">El documento quedará en estado <strong>Pendiente</strong> hasta su revisión.</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="MisDocumentos">Ver mis documentos</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form asp-controller="Documentos" asp-action="EnviarDocumento" method="post" enctype="multipart/form-data" novalidate id="docForm">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="IdExpediente" class="form-label fw-semibold"></label>
+                            @if ((ViewBag.ExpedientesCount as int? ?? 0) == 0)
+                            {
+                                <div class="alert alert-warning border-0 shadow-sm mb-3">
+                                    No tienes expedientes disponibles. Debes crear uno para poder enviar documentos.
+                                </div>
+                                <a class="btn btn-primary rounded-pill px-4" asp-controller="Expedientes" asp-action="Create" asp-route-returnTo="@Url.Action("EnviarDocumento","Documentos")">Crear expediente</a>
+                            }
+                            else
+                            {
+                                <select asp-for="IdExpediente" class="form-select" asp-items="ViewBag.Expedientes"></select>
+                                <span asp-validation-for="IdExpediente" class="text-danger"></span>
+                                <div class="form-text">Selecciona el expediente existente. No se permite enviar documentos sin expediente asociado.</div>
+                            }
+                        </div>
+
+                        <div class="row g-3 mb-1">
+                            <div class="col-md-6">
+                                <label asp-for="IdTipoExpediente" class="form-label fw-semibold"></label>
+                                <select asp-for="IdTipoExpediente" class="form-select" asp-items="ViewBag.TiposExpediente"></select>
+                                <span asp-validation-for="IdTipoExpediente" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="IdTipoDocumento" class="form-label fw-semibold"></label>
+                                <select asp-for="IdTipoDocumento" class="form-select" asp-items="ViewBag.TiposDocumento"></select>
+                                <span asp-validation-for="IdTipoDocumento" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NumeroExpediente" class="form-label fw-semibold"></label>
+                            <input asp-for="NumeroExpediente" class="form-control" placeholder="Ej.: EXP-2026-00123" />
+                            <span asp-validation-for="NumeroExpediente" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Observaciones" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Observaciones" class="form-control" rows="3" placeholder="Detalle adicional (opcional)"></textarea>
+                            <span asp-validation-for="Observaciones" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Archivo" class="form-label fw-semibold"></label>
+                            <div id="dropzone" class="border rounded-3 p-3 bg-body-tertiary">
+                                <input asp-for="Archivo" id="archivoInput" class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png" />
+                                <div class="small text-secondary mt-2">Arrastra y suelta aquí (opcional) o selecciona un archivo. Tipos: PDF/JPG/PNG. Máx: 10 MB. Los datos se extraen automáticamente (OCR).</div>
+                            </div>
+                            <span asp-validation-for="Archivo" class="text-danger"></span>
+                            <div id="ocr-panel-upload" class="mt-2 d-none"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4" id="submitBtn">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" id="spinner"></span>
+                                Enviar
+                            </button>
+                            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="MisDocumentos">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/ai-document.js" asp-append-version="true"></script>
+    <script src="~/js/documento-envio.js" asp-append-version="true"></script>
+}
+

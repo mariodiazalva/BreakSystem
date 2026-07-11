@@ -1,0 +1,52 @@
+@model TwoFactorSetupViewModel
+@{
+    ViewData["Title"] = "Activar verificación en dos pasos";
+    var secret = ViewBag.Secret as string;
+    var qrSvg = ViewBag.QrSvg as string;
+}
+
+<div class="container py-5" style="max-width: 720px;">
+    <h1 class="h3 fw-bold mb-1">Activar verificación en dos pasos</h1>
+    <p class="text-secondary">Escanee el código QR con Google Authenticator, Microsoft Authenticator o Authy.</p>
+
+    <div class="card border-0 shadow-sm mt-3">
+        <div class="card-body">
+            <ol class="mb-4 ps-3 text-secondary small">
+                <li>Abra su aplicación de autenticación y elija «Agregar cuenta».</li>
+                <li>Escanee el QR o ingrese la clave manual.</li>
+                <li>Escriba el código de 6 dígitos para confirmar.</li>
+            </ol>
+
+            <div class="d-flex flex-column flex-md-row gap-4 align-items-center">
+                <div class="border rounded p-2 bg-white" style="width: 200px; height: 200px;">
+                    @Html.Raw(qrSvg)
+                </div>
+                <div class="flex-grow-1">
+                    <label class="form-label small fw-semibold mb-1">Clave manual</label>
+                    <code class="d-block p-2 bg-light rounded user-select-all" style="word-break: break-all;">@secret</code>
+                    <p class="small text-secondary mt-2 mb-0">Use esta clave si no puede escanear el QR.</p>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <form asp-action="TwoFactorSetup" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0" role="alert"></div>
+                <div class="mb-3" style="max-width: 240px;">
+                    <label asp-for="Code" class="form-label fw-semibold"></label>
+                    <input asp-for="Code" class="form-control" inputmode="numeric" autocomplete="one-time-code"
+                           maxlength="6" placeholder="000000" />
+                    <span asp-validation-for="Code" class="text-danger small"></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Confirmar y activar</button>
+                    <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="TwoFactor">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Verificación en dos pasos";
+    var enabled = ViewBag.Enabled as bool? ?? false;
+    var msg = TempData["TwoFactorMsg"] as string;
+}
+
+<div class="container py-5" style="max-width: 720px;">
+    <h1 class="h3 fw-bold mb-1">Verificación en dos pasos</h1>
+    <p class="text-secondary">Refuerce su cuenta exigiendo un código temporal además de la contraseña.</p>
+
+    @if (!string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success border-0 shadow-sm">@msg</div>
+    }
+
+    <div class="card border-0 shadow-sm mt-3">
+        <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div>
+                <div class="fw-semibold">Sesiones activas</div>
+                <p class="small text-secondary mb-0 mt-2">Revise y cierre las sesiones abiertas en otros dispositivos.</p>
+            </div>
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Sessions">Ver sesiones</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-3">
+        <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div>
+                <div class="fw-semibold">Estado actual</div>
+                @if (enabled)
+                {
+                    <span class="badge text-bg-success rounded-pill">Activada</span>
+                    <p class="small text-secondary mb-0 mt-2">Se le pedirá un código de su app al iniciar sesión.</p>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary rounded-pill">Desactivada</span>
+                    <p class="small text-secondary mb-0 mt-2">Su cuenta se protege únicamente con contraseña.</p>
+                }
+            </div>
+            <div>
+                @if (enabled)
+                {
+                    <form asp-action="DisableTwoFactor" method="post"
+                          data-confirm="Su cuenta quedará protegida solo con contraseña." data-confirm-danger="true" data-confirm-ok="Sí, desactivar">
+                        <button type="submit" class="btn btn-outline-danger rounded-pill px-4">Desactivar</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-primary rounded-pill px-4" asp-action="TwoFactorSetup">Activar</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

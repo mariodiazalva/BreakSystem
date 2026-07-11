@@ -1,0 +1,72 @@
+@model EditarEventoCalendarioViewModel
+@{
+    ViewData["Title"] = "Editar evento";
+    var anio = (int)(ViewBag.Anio ?? DateTime.Today.Year);
+    var mes = (int)(ViewBag.Mes ?? DateTime.Today.Month);
+}
+
+<div class="container py-5" style="max-width: 640px;">
+    <h1 class="h4 fw-bold mb-4">Editar evento del calendario</h1>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="EditarEvento" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="IdEvento" />
+                <input type="hidden" name="anio" value="@anio" />
+                <input type="hidden" name="mes" value="@mes" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Titulo" class="form-label"></label>
+                    <input asp-for="Titulo" class="form-control" />
+                    <span asp-validation-for="Titulo" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-7">
+                        <label asp-for="Fecha" class="form-label"></label>
+                        <input asp-for="Fecha" type="date" class="form-control" />
+                    </div>
+                    <div class="col-5">
+                        <label asp-for="Hora" class="form-label"></label>
+                        <input asp-for="Hora" type="time" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Tipo" class="form-label"></label>
+                    <select asp-for="Tipo" class="form-select">
+                        <option value="Recordatorio">Recordatorio</option>
+                        <option value="Reunion">Reunión</option>
+                        <option value="Plazo">Plazo legal</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Color" class="form-label"></label>
+                    <input asp-for="Color" type="color" class="form-control form-control-color" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="IdExpediente" class="form-label"></label>
+                    <select asp-for="IdExpediente" asp-items="ViewBag.ExpedientesSelect" class="form-select">
+                        <option value="">— Sin vincular —</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Descripcion" class="form-label"></label>
+                    <textarea asp-for="Descripcion" class="form-control" rows="2"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar cambios</button>
+                <a class="btn btn-outline-secondary rounded-pill px-4 ms-2" asp-action="Index" asp-route-anio="@anio" asp-route-mes="@mes">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

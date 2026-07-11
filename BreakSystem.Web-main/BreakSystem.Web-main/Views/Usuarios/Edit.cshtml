@@ -1,0 +1,76 @@
+@model BreakSystem.Web.Models.EditarUsuarioViewModel
+@{
+    ViewData["Title"] = "Editar usuario";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Editar usuario</h1>
+            <p class="text-secondary mb-0">Actualiza los datos de la cuenta.</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Volver</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form asp-action="Edit" asp-route-id="@Model.IdUsuario" method="post">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        <input type="hidden" asp-for="IdUsuario" />
+                        <input type="hidden" asp-for="FechaCreacion" />
+
+                        <div class="mb-3">
+                            <label asp-for="Nombre" class="form-label fw-semibold"></label>
+                            <input asp-for="Nombre" class="form-control" />
+                            <span asp-validation-for="Nombre" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Correo" class="form-label fw-semibold"></label>
+                            <input asp-for="Correo" class="form-control" type="email" />
+                            <span asp-validation-for="Correo" class="text-danger"></span>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label asp-for="IdRol" class="form-label fw-semibold"></label>
+                                <select asp-for="IdRol" class="form-select" asp-items="ViewBag.IdRol"></select>
+                                <span asp-validation-for="IdRol" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <div class="form-check">
+                                    <input class="form-check-input" asp-for="Activo" />
+                                    <label class="form-check-label" asp-for="Activo"></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (ViewData["ShowTenantField"] as bool? == true)
+                        {
+                            <div class="mb-3 mt-2">
+                                <label asp-for="IdTenant" class="form-label fw-semibold"></label>
+                                <select asp-for="IdTenant" class="form-select" asp-items="ViewBag.IdTenant"></select>
+                                <span asp-validation-for="IdTenant" class="text-danger"></span>
+                            </div>
+                        }
+
+                        <p class="small text-secondary mt-3 mb-0">
+                            Registrado el @Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm"). La contrasena no se modifica desde esta pantalla.
+                        </p>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar cambios</button>
+                            <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,243 @@
+@model DocumentosPendientesViewModel
+@{
+    var esAsistente = User.IsAsistente();
+    var esAdmin = User.IsAdministrador();
+    ViewData["Title"] = esAsistente ? "Mis documentos enviados" : "Documentos pendientes";
+    var documentos = Model.Documentos;
+    var query = Model.Busqueda;
+    var estado = Model.Estado;
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">@(esAsistente ? "Mis documentos" : "Documentos")</h1>
+            <p class="text-secondary mb-0">
+                @(esAsistente
+                    ? "Seguimiento de los documentos que has enviado y su estado de confirmación."
+                    : "Bandeja administrativa con búsqueda, filtros y aprobación masiva.")
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Admin" asp-action="Index">Volver</a>
+        </div>
+    </div>
+
+    @if (TempData["AdminMsg"] is string msg && !string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success border-0 shadow-sm mb-3">@msg</div>
+    }
+
+    <form method="get" class="card shadow-sm border-0 mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Buscar (N° expediente, archivo, correo)</label>
+                    <input name="q" value="@query" class="form-control" placeholder="EXP-2026-001, contrato.pdf..." />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos (@((Model.CountPendiente + Model.CountAprobado + Model.CountRechazado)))</option>
+                        <option value="Pendiente"  selected="@(estado == "Pendiente")">Pendiente (@Model.CountPendiente)</option>
+                        <option value="Aprobado"   selected="@(estado == "Aprobado")">Aprobado (@Model.CountAprobado)</option>
+                        <option value="Rechazado"  selected="@(estado == "Rechazado")">Rechazado (@Model.CountRechazado)</option>
+                        <option value="En revisión" selected="@(estado == "En revisión")">En revisión</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-3 flex-grow-1">Filtrar</button>
+                    <a class="btn btn-outline-secondary rounded-pill px-3" asp-controller="Admin" asp-action="DocumentosPendientes">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    @if (esAdmin)
+    {
+        <form asp-action="AprobarBulk" method="post" id="bulkForm" class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-secondary small">Selecciona varios pendientes y apruébalos en lote.</span>
+            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3" disabled id="bulkBtn">
+                Aprobar seleccionados
+            </button>
+        </form>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        @if (esAdmin)
+                        {
+                            <th style="width:32px;"><input type="checkbox" id="checkAll" /></th>
+                        }
+                        <th>Fecha</th>
+                        @if (!esAsistente)
+                        {
+                            <th>Usuario</th>
+                        }
+                        <th>N° expediente</th>
+                        <th>Tipo expediente</th>
+                        <th>Tipo documento</th>
+                        <th>Archivo</th>
+                        <th>Estado</th>
+                        @if (esAdmin)
+                        {
+                            <th class="text-end">Acciones</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                @if (documentos.TotalCount == 0)
+                {
+                    <tr>
+                        <td colspan="@(esAdmin ? 9 : (esAsistente ? 6 : 7))" class="text-center text-secondary py-5">
+                            @(esAsistente ? "Aún no has enviado documentos." : "No hay registros que coincidan con los filtros.")
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var d in documentos.Items)
+                    {
+                        <tr>
+                            @if (esAdmin)
+                            {
+                                <td>
+                                    @if (d.Estado == "Pendiente")
+                                    {
+                                        <input type="checkbox" name="ids" value="@d.IdDocumentoPendiente" class="bulk-check" form="bulkForm" />
+                                    }
+                                </td>
+                            }
+                            <td class="text-nowrap">@d.FechaSubida.ToString("yyyy-MM-dd HH:mm")</td>
+                            @if (!esAsistente)
+                            {
+                                <td class="text-nowrap">@((d.UsuarioEnvia?.Correo) ?? $"ID {d.IdUsuarioEnvia}")</td>
+                            }
+                            <td class="text-nowrap">@d.NumeroExpediente</td>
+                            <td class="text-nowrap">@((d.TipoExpediente?.Nombre) ?? $"ID {d.IdTipoExpediente}")</td>
+                            <td class="text-nowrap">@((d.TipoDocumento?.Nombre) ?? $"ID {d.IdTipoDocumento}")</td>
+                            <td style="max-width: 340px;">
+                                <a asp-controller="Documentos" asp-action="Descargar" asp-route-id="@d.IdDocumentoPendiente">@d.NombreArchivo</a>
+                                @if (!string.IsNullOrWhiteSpace(d.ObservacionesUsuario))
+                                {
+                                    <div class="small text-secondary mt-1">@d.ObservacionesUsuario</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(d.ObservacionesInternas) && d.Estado == "Rechazado")
+                                {
+                                    <div class="small text-danger mt-1">Motivo: @d.ObservacionesInternas</div>
+                                }
+                            </td>
+                            <td>
+                                @{
+                                    var estadoTxt = string.IsNullOrWhiteSpace(d.Estado) ? "Sin estado" : d.Estado;
+                                }
+                                <span class="badge @GetBadgeClass(d.Estado)">@estadoTxt</span>
+                            </td>
+                            @if (esAdmin)
+                            {
+                                <td class="text-end text-nowrap">
+                                    @if (d.Estado == "Pendiente")
+                                    {
+                                        <form asp-action="Aprobar" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@d.IdDocumentoPendiente" />
+                                            <button type="submit" class="btn btn-sm btn-success">Aprobar</button>
+                                        </form>
+                                        <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#rej-@d.IdDocumentoPendiente" aria-expanded="false">
+                                            Rechazar
+                                        </button>
+                                    }
+                                    <form asp-action="EliminarDocumento" method="post" class="d-inline ms-1"
+                                          onsubmit="return confirm('¿Eliminar este documento de forma permanente?');">
+                                        <input type="hidden" name="id" value="@d.IdDocumentoPendiente" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Eliminar</button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                        @if (esAdmin && d.Estado == "Pendiente")
+                        {
+                            <tr class="collapse" id="rej-@d.IdDocumentoPendiente">
+                                <td colspan="9">
+                                    <form asp-action="Rechazar" method="post" class="d-flex flex-column flex-md-row gap-2 align-items-md-center">
+                                        <input type="hidden" name="id" value="@d.IdDocumentoPendiente" />
+                                        <input name="observacionInterna" class="form-control" placeholder="Motivo del rechazo (opcional)" />
+                                        <button class="btn btn-danger">Confirmar rechazo</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+
+        @if (documentos.TotalPages > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <span class="text-secondary small">
+                    Mostrando página @documentos.Page de @documentos.TotalPages — @documentos.TotalCount registros
+                </span>
+                <div class="btn-group btn-group-sm">
+                    @if (documentos.HasPrevious)
+                    {
+                        <a class="btn btn-outline-secondary" asp-action="DocumentosPendientes"
+                           asp-route-q="@query" asp-route-estado="@estado"
+                           asp-route-page="@(documentos.Page - 1)" asp-route-pageSize="@documentos.PageSize">‹ Anterior</a>
+                    }
+                    @if (documentos.HasNext)
+                    {
+                        <a class="btn btn-outline-secondary" asp-action="DocumentosPendientes"
+                           asp-route-q="@query" asp-route-estado="@estado"
+                           asp-route-page="@(documentos.Page + 1)" asp-route-pageSize="@documentos.PageSize">Siguiente ›</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @if (esAdmin)
+    {
+        <script>
+            (function () {
+                const checkAll = document.getElementById('checkAll');
+                const bulkBtn = document.getElementById('bulkBtn');
+                const checks = () => Array.from(document.querySelectorAll('.bulk-check'));
+
+                function refresh() {
+                    if (!bulkBtn) return;
+                    bulkBtn.disabled = checks().filter(c => c.checked).length === 0;
+                }
+                if (checkAll) {
+                    checkAll.addEventListener('change', () => {
+                        checks().forEach(c => c.checked = checkAll.checked);
+                        refresh();
+                    });
+                }
+                document.addEventListener('change', e => {
+                    if (e.target && e.target.classList.contains('bulk-check')) refresh();
+                });
+                refresh();
+            })();
+        </script>
+    }
+}
+
+@functions {
+    private string GetBadgeClass(string? estado)
+    {
+        return estado switch
+        {
+            "Aprobado" => "text-bg-success",
+            "Rechazado" => "text-bg-danger",
+            "En revisión" => "text-bg-info",
+            null or "" => "text-bg-secondary",
+            _ => "text-bg-warning"
+        };
+    }
+}

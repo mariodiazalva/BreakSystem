@@ -1,0 +1,94 @@
+@model AuditoriaIndexViewModel
+@{
+    ViewData["Title"] = "Auditoría del sistema";
+    var modulos = ViewBag.Modulos as List<string> ?? new List<string>();
+    var totalPages = (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Auditoría del sistema</h1>
+            <p class="text-secondary mb-0">Registro de acciones administrativas y del sistema (@Model.TotalCount eventos).</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Admin" asp-action="Index">Volver</a>
+    </div>
+
+    <form method="get" class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small mb-1">Buscar</label>
+                    <input type="search" name="q" value="@Model.Q" class="form-control form-control-sm" placeholder="Acción, detalle o usuario…" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small mb-1">Módulo</label>
+                    <select name="modulo" class="form-select form-select-sm">
+                        <option value="">Todos</option>
+                        @foreach (var m in modulos)
+                        {
+                            <option value="@m" selected="@(Model.Modulo == m)">@m</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100">Filtrar</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Módulo</th>
+                        <th>Acción</th>
+                        <th>Usuario</th>
+                        <th>Expediente</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-secondary text-center py-4">Sin registros de auditoría.</td></tr>
+                }
+                @foreach (var a in Model.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap">@a.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@a.Modulo</td>
+                        <td>
+                            @a.Accion
+                            @if (!string.IsNullOrWhiteSpace(a.Detalle))
+                            {
+                                <div class="text-secondary">@a.Detalle</div>
+                            }
+                        </td>
+                        <td>@(a.UsuarioNombre ?? "—")</td>
+                        <td>@(a.ExpedienteCodigo ?? "—")</td>
+                        <td>@(a.IpAddress ?? "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <nav class="mt-3" aria-label="Paginación auditoría">
+            <ul class="pagination pagination-sm justify-content-center">
+                @for (var p = 1; p <= totalPages && p <= 20; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-q="@Model.Q" asp-route-modulo="@Model.Modulo">@p</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>

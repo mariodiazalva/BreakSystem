@@ -1,0 +1,18 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=DBBREAKSYSTEM;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "DemoSeed": {
+    "Enabled": true,
+    "Password": "CambieEstaContraseña"
+  },
+  "Email": {
+    "Mode": "Log"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

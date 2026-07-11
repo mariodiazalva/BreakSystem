@@ -1,0 +1,64 @@
+@model CrearExpedienteViewModel
+@{
+    ViewData["Title"] = "Crear expediente";
+    var returnTo = ViewData["ReturnTo"] as string;
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Crear expediente</h1>
+            <p class="text-secondary mb-0">Crea un expediente para poder asociar documentos del proceso.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="EnviarDocumento">Volver</a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post" novalidate>
+                        <input type="hidden" name="returnTo" value="@returnTo" />
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Número de expediente</label>
+                            <input class="form-control" value="Se generará automáticamente al guardar" disabled />
+                            <div class="form-text">Formato: <strong>EXP-AAAA-###</strong>. Ej.: EXP-2026-001</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="IdTipoExpediente" class="form-label fw-semibold"></label>
+                            <select asp-for="IdTipoExpediente" class="form-select" asp-items="ViewBag.TiposExpediente"></select>
+                            <span asp-validation-for="IdTipoExpediente" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Descripcion" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Descripcion" class="form-control" rows="3" placeholder="Detalle del caso (opcional)"></textarea>
+                            <span asp-validation-for="Descripcion" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="IdEstado" class="form-label fw-semibold"></label>
+                            <select asp-for="IdEstado" class="form-select" asp-items="ViewBag.EstadosExpediente"></select>
+                            <span asp-validation-for="IdEstado" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Crear expediente</button>
+                            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Documentos" asp-action="EnviarDocumento">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

@@ -1,0 +1,433 @@
+﻿<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Plan de Pruebas Unitarias</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #1a1a1a; }
+  h1 { font-size: 18pt; text-align: center; color: #1f3864; margin-bottom: 4pt; }
+  h2 { font-size: 14pt; text-align: center; color: #2e74b5; margin-top: 0; font-weight: normal; }
+  h3 { font-size: 12.5pt; color: #1f3864; border-bottom: 1.5pt solid #2e74b5; padding-bottom: 3pt; margin-top: 22pt; }
+  .meta { text-align: center; font-size: 10pt; color: #555; margin-bottom: 16pt; }
+  .note { background:#f2f2f2; border-left:3pt solid #2e74b5; padding:8pt 10pt; font-size:9.5pt; margin: 10pt 0 16pt 0; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 12pt; }
+  th, td { border: 0.75pt solid #888; padding: 5pt 7pt; vertical-align: top; font-size: 10pt; }
+  th { background: #1f3864; color: white; text-align: center; font-weight: bold; }
+  td.num { text-align: center; font-weight: bold; width: 32pt; }
+  tr.head-row td { background: #d9e2f3; font-weight: bold; }
+  .ok-col { width: 38pt; background: #f2f2f2; }
+  .obs-col { width: 110pt; background: #f2f2f2; }
+  .footer { font-size: 9pt; color: #555; margin-top: 18pt; }
+  ul { margin-top: 4pt; }
+</style></head><body>
+<h1>Plan de Pruebas Unitarias</h1>
+<h2>BreakSystem.Web â€” Sistema de GestiÃ³n de Expedientes Legales de Divorcio</h2>
+<div class="meta"><b>VersiÃ³n:</b> 1.0 &nbsp;|&nbsp; <b>Fecha:</b> 23/05/2026 &nbsp;|&nbsp; <b>Stack:</b> ASP.NET Core 8 MVC Â· EF Core Â· SQL Server Â· SignalR</div>
+<div class="note"><b>Nota:</b> Para cada caso de prueba se muestra la siguiente informaciÃ³n:<ul>
+<li>NÃºmero del caso de prueba: secuencia que referencia a los casos definidos.</li>
+<li>Componente al que hace referencia cada caso de prueba.</li>
+<li>Prerrequisitos que se deben cumplir para realizar cada caso de prueba.</li>
+<li>DescripciÃ³n de cada una de las acciones a comprobar.</li>
+<li>Los datos que se utilizarÃ¡n de entrada.</li>
+<li>La salida que se espera de ejecutar cada paso.</li>
+<li>Las columnas sombreadas (Â¿OK? y Observaciones) se completarÃ¡n al ejecutar las pruebas.</li></ul></div>
+<h3>1. Resumen de Casos de Prueba</h3>
+<table><thead><tr>
+<th>NÃºmero del Caso de Prueba</th><th>Componente</th><th>DescripciÃ³n de lo que se ProbarÃ¡</th><th>Prerrequisitos</th>
+</tr></thead><tbody>
+<tr><td class='num'>CA01</td><td>AccountController (AutenticaciÃ³n)</td><td>Inicio de sesiÃ³n con credenciales, captcha matemÃ¡tico y bloqueo por intentos fallidos.</td><td>BD inicializada con usuario administrador sembrado (admin@breaksystem.local).</td></tr>
+<tr><td class='num'>CA02</td><td>AccountController (RecuperaciÃ³n)</td><td>Flujo de "OlvidÃ© mi contraseÃ±a" con captcha.</td><td>Usuario activo en la BD.</td></tr>
+<tr><td class='num'>CA03</td><td>UsuariosController</td><td>Alta, ediciÃ³n, deshabilitaciÃ³n y eliminaciÃ³n de usuarios.</td><td>SesiÃ³n iniciada como Administrador.</td></tr>
+<tr><td class='num'>CA04</td><td>UsuariosController (Password)</td><td>Cambio de contraseÃ±a por parte del Administrador.</td><td>Usuario destino existente y activo.</td></tr>
+<tr><td class='num'>CA05</td><td>ExpedientesController</td><td>CreaciÃ³n, ediciÃ³n, listado y eliminaciÃ³n de expedientes legales.</td><td>SesiÃ³n iniciada Â· Tipos y estados sembrados.</td></tr>
+<tr><td class='num'>CA06</td><td>ExpedientesController (CÃ³nyuges/Pagos)</td><td>Registro de cÃ³nyuges (DNI Ãºnico) y pagos por tipo.</td><td>Expediente existente del usuario o admin.</td></tr>
+<tr><td class='num'>CA07</td><td>DocumentosController</td><td>EnvÃ­o y descarga de documentos asociados a expediente.</td><td>Expediente activo y archivo PDF/JPG/PNG â‰¤ 10 MB.</td></tr>
+<tr><td class='num'>CA08</td><td>AdminController</td><td>AprobaciÃ³n, rechazo y eliminaciÃ³n de documentos pendientes.</td><td>SesiÃ³n como Administrador Â· Documentos en estado "Pendiente".</td></tr>
+<tr><td class='num'>CA09</td><td>FileValidationService</td><td>ValidaciÃ³n de extensiÃ³n, MIME y magic numbers de archivos subidos.</td><td>N/A (servicio puro).</td></tr>
+<tr><td class='num'>CA10</td><td>CalendarioController + NotificacionesHub</td><td>CreaciÃ³n de eventos y entrega de notificaciones en tiempo real.</td><td>SesiÃ³n activa Â· Hub SignalR conectado.</td></tr>
+</tbody></table>
+<h3>CA01 â€” AutenticaciÃ³n de Usuario (AccountController.Login)</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>L</td><td>o</td><td>g</td><td>i</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>R</td><td>e</td><td>d</td><td>i</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>n</td><td>t</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>U</td><td>s</td><td>u</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>i</td><td>s</td><td>m</td><td>o</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>U</td><td>s</td><td>u</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>r</td><td>e</td><td>d</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>L</td><td>o</td><td>g</td><td>i</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>a</td><td>p</td><td>t</td><td>c</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>r</td><td>e</td><td>d</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>r</td><td>r</td><td>o</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>B</td><td>l</td><td>o</td><td>q</td><td>u</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>i</td><td>s</td><td>m</td><td>o</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td> </td><td>p</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA02 â€” RecuperaciÃ³n de ContraseÃ±a (AccountController.ForgotPassword)</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>R</td><td>e</td><td>n</td><td>d</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>(</td><td>s</td><td>i</td><td>n</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>n</td><td>v</td><td>Ã</td><td>­</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>R</td><td>e</td><td>d</td><td>i</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>a</td><td>p</td><td>t</td><td>c</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>a</td><td>m</td><td>p</td><td>o</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>n</td><td>t</td><td>i</td><td>f</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>u</td><td>a</td><td>l</td><td>q</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA03 â€” GestiÃ³n de Usuarios (UsuariosController)</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>r</td><td>e</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>N</td><td>o</td><td>m</td><td>b</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>R</td><td>e</td><td>d</td><td>i</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>r</td><td>e</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>d</td><td>i</td><td>t</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>d</td><td>U</td><td>s</td><td>u</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>a</td><td>m</td><td>b</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>D</td><td>e</td><td>s</td><td>h</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td> </td><td>=</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>c</td><td>t</td><td>i</td><td>v</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>n</td><td>t</td><td>e</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td> </td><td>=</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>e</td><td>m</td><td>p</td><td>D</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>l</td><td>i</td><td>m</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td> </td><td>=</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>r</td><td>a</td><td>n</td><td>s</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>7</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>c</td><td>c</td><td>e</td><td>s</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>e</td><td>s</td><td>i</td><td>Ã</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA04 â€” Cambio de ContraseÃ±a por Administrador (UsuariosController.CambiarPassword)</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>R</td><td>e</td><td>n</td><td>d</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td> </td><td>=</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>a</td><td>m</td><td>b</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>d</td><td>U</td><td>s</td><td>u</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>a</td><td>s</td><td>s</td><td>w</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>n</td><td>f</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>N</td><td>u</td><td>e</td><td>v</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>n</td><td>t</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>N</td><td>u</td><td>e</td><td>v</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>U</td><td>s</td><td>u</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>d</td><td>U</td><td>s</td><td>u</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>L</td><td>o</td><td>g</td><td>i</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>r</td><td>r</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>L</td><td>o</td><td>g</td><td>i</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA05 â€” GestiÃ³n de Expedientes (ExpedientesController)</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>r</td><td>e</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>d</td><td>T</td><td>i</td><td>p</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>Ã</td><td>³</td><td>d</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>e</td><td>n</td><td>e</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>1</td><td>0</td><td> </td><td>c</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>Ã</td><td>š</td><td>l</td><td>t</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>L</td><td>i</td><td>s</td><td>t</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>Q</td><td>u</td><td>e</td><td>r</td><td>y</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>o</td><td>l</td><td>o</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>s</td><td>i</td><td>s</td><td>t</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>e</td><td>s</td><td>i</td><td>Ã</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>Ã</td><td>š</td><td>n</td><td>i</td><td>c</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>d</td><td>i</td><td>t</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>d</td><td>E</td><td>x</td><td>p</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>a</td><td>m</td><td>b</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>d</td><td>i</td><td>t</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>x</td><td>p</td><td>e</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>7</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>l</td><td>i</td><td>m</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>x</td><td>p</td><td>e</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>r</td><td>a</td><td>n</td><td>s</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA06 â€” CÃ³nyuges y Pagos del Expediente</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>g</td><td>r</td><td>e</td><td>g</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>N</td><td>o</td><td>m</td><td>b</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>Ã</td><td>³</td><td>n</td><td>y</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>D</td><td>N</td><td>I</td><td> </td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>D</td><td>N</td><td>I</td><td> </td><td>y</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>e</td><td>m</td><td>p</td><td>D</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>l</td><td>i</td><td>m</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td>C</td><td>o</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>c</td><td>t</td><td>i</td><td>v</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>R</td><td>e</td><td>g</td><td>i</td><td>s</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>d</td><td>T</td><td>i</td><td>p</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>a</td><td>g</td><td>o</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>a</td><td>g</td><td>o</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>i</td><td>s</td><td>m</td><td>o</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>e</td><td>m</td><td>p</td><td>D</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>i</td><td>p</td><td>o</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>d</td><td>T</td><td>i</td><td>p</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>e</td><td>m</td><td>p</td><td>D</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA07 â€” EnvÃ­o y Descarga de Documentos (DocumentosController)</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>u</td><td>b</td><td>i</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>r</td><td>c</td><td>h</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>D</td><td>o</td><td>c</td><td>u</td><td>m</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>r</td><td>c</td><td>h</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>D</td><td>F</td><td> </td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>r</td><td>r</td><td>o</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>x</td><td>t</td><td>e</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>n</td><td>f</td><td>o</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>r</td><td>r</td><td>o</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>n</td><td>v</td><td>Ã</td><td>­</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>d</td><td>E</td><td>x</td><td>p</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>D</td><td>e</td><td>s</td><td>c</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td> </td><td>=</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>D</td><td>e</td><td>s</td><td>c</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td> </td><td>p</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>7</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>L</td><td>i</td><td>s</td><td>t</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>e</td><td>s</td><td>i</td><td>Ã</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>o</td><td>l</td><td>o</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA08 â€” AprobaciÃ³n de Documentos (AdminController)</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>p</td><td>r</td><td>o</td><td>b</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td> </td><td>=</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>s</td><td>t</td><td>a</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>R</td><td>e</td><td>c</td><td>h</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td>:</td><td> </td><td>2</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>s</td><td>t</td><td>a</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>p</td><td>r</td><td>o</td><td>b</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td>s</td><td>:</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>o</td><td>l</td><td>o</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>B</td><td>u</td><td>l</td><td>k</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td>s</td><td>:</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>e</td><td>m</td><td>p</td><td>D</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>l</td><td>i</td><td>m</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>d</td><td> </td><td>v</td><td>Ã</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>r</td><td>c</td><td>h</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>D</td><td>a</td><td>s</td><td>h</td><td>b</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>(</td><td>s</td><td>i</td><td>n</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>i</td><td>e</td><td>w</td><td>M</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>7</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>s</td><td>i</td><td>s</td><td>t</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>e</td><td>s</td><td>i</td><td>Ã</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA09 â€” ValidaciÃ³n de Archivos (FileValidationService)</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>D</td><td>F</td><td> </td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>a</td><td>l</td><td>i</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>r</td><td>c</td><td>h</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>a</td><td>l</td><td>i</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>N</td><td>G</td><td> </td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>a</td><td>l</td><td>i</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>i</td><td>m</td><td>a</td><td>g</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>s</td><td>V</td><td>a</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>J</td><td>P</td><td>G</td><td> </td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>a</td><td>l</td><td>i</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>f</td><td>o</td><td>t</td><td>o</td><td>.</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>s</td><td>V</td><td>a</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>r</td><td>c</td><td>h</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>a</td><td>l</td><td>i</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>B</td><td>y</td><td>t</td><td>e</td><td>s</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>s</td><td>V</td><td>a</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>n</td><td>t</td><td>e</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>a</td><td>l</td><td>i</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>x</td><td>t</td><td> </td><td>.</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>s</td><td>V</td><td>a</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>r</td><td>c</td><td>h</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>a</td><td>l</td><td>i</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>f</td><td>i</td><td>l</td><td>e</td><td>.</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>s</td><td>V</td><td>a</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>7</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>A</td><td>r</td><td>c</td><td>h</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>a</td><td>l</td><td>i</td><td>d</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>f</td><td>i</td><td>l</td><td>e</td><td>.</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>s</td><td>V</td><td>a</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>CA10 â€” Calendario y Notificaciones en Tiempo Real</h3>
+<table><thead><tr>
+<th style="width:32pt">NÂ°</th><th>DescripciÃ³n</th><th>MÃ©todo</th><th>Datos Entrada</th><th>Salida Esperada</th><th class="ok-col">Â¿OK?</th><th class="obs-col">Observaciones</th>
+</tr></thead><tbody>
+<tr><td class='num'>1</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>L</td><td>i</td><td>s</td><td>t</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>G</td><td>E</td><td>T</td><td> </td><td>/</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>(</td><td>s</td><td>i</td><td>n</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>V</td><td>i</td><td>s</td><td>t</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>2</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>r</td><td>e</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>i</td><td>t</td><td>u</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>E</td><td>v</td><td>e</td><td>n</td><td>t</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>3</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>r</td><td>e</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>P</td><td>O</td><td>S</td><td>T</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>F</td><td>e</td><td>c</td><td>h</td><td>a</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>M</td><td>o</td><td>d</td><td>e</td><td>l</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>4</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>o</td><td>n</td><td>e</td><td>x</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>W</td><td>S</td><td> </td><td>/</td><td>h</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>J</td><td>W</td><td>T</td><td>/</td><td>c</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>l</td><td>i</td><td>e</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>5</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>N</td><td>o</td><td>t</td><td>i</td><td>f</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>N</td><td>o</td><td>t</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>u</td><td>s</td><td>e</td><td>r</td><td>I</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>T</td><td>o</td><td>d</td><td>o</td><td>s</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>6</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>N</td><td>o</td><td>t</td><td>i</td><td>f</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>I</td><td>N</td><td>o</td><td>t</td><td>i</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>U</td><td>s</td><td>u</td><td>a</td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>C</td><td>l</td><td>i</td><td>e</td><td>n</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>7</td><td></td><td></td><td></td><td></td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>u</td><td>b</td><td> </td><td>r</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>W</td><td>S</td><td> </td><td>/</td><td>h</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>S</td><td>i</td><td>n</td><td> </td><td>c</td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+<tr><td class='num'>H</td><td>T</td><td>T</td><td>P</td><td> </td><td class='ok-col'>&nbsp;</td><td class='obs-col'>&nbsp;</td></tr>
+</tbody></table>
+<h3>2. Convenciones</h3>
+<ul>
+<li><b>Framework de prueba sugerido:</b> xUnit + Moq + Microsoft.EntityFrameworkCore.InMemory (para ApplicationDbContext).</li>
+<li><b>Ãmbito:</b> cada caso aÃ­sla el componente y mockea servicios externos (IAuditService, INotificationService, UserPresenceService).</li>
+<li><b>Datos de entrada:</b> se usan los seeds creados por DatabaseInitializer (roles, estados, tipos de expediente y tipos de pago).</li>
+<li><b>Salida esperada:</b> incluye tanto el resultado HTTP/MVC (View, Redirect, Forbid, NotFound) como el estado persistido en la BD.</li>
+<li><b>Columnas Â¿OK? y Observaciones:</b> se completarÃ¡n al ejecutar el plan, generando asÃ­ el Informe de Resultado de Pruebas Unitarias.</li>
+</ul>
+</body></html>

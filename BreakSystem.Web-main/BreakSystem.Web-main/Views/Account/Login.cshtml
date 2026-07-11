@@ -1,0 +1,80 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    Layout = "_LayoutAuth";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="auth-backdrop" aria-hidden="true"></div>
+
+<main class="auth-main">
+    <section class="auth-card" aria-labelledby="auth-heading">
+        <header class="auth-card__header">
+            <div class="auth-mark" aria-hidden="true">BS</div>
+            <h1 id="auth-heading" class="auth-title">BreakSystem</h1>
+            <p class="auth-subtitle">Acceso seguro al sistema de expedientes</p>
+        </header>
+
+        <form asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" class="auth-form" novalidate>
+            <div asp-validation-summary="All" class="auth-alert" role="alert"></div>
+
+            <div class="auth-field">
+                <label asp-for="Correo" class="auth-label"></label>
+                <input asp-for="Correo" class="auth-input" autocomplete="username" placeholder="nombre@empresa.gob.pe" />
+                <span asp-validation-for="Correo" class="auth-field-error"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Password" class="auth-label"></label>
+                <input asp-for="Password" class="auth-input" autocomplete="current-password" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="auth-field-error"></span>
+            </div>
+
+            <div class="auth-field auth-captcha-block">
+                <span class="auth-label">Verificación de seguridad</span>
+                <div class="auth-captcha-widget">
+                    <img id="captcha-image" class="auth-captcha-image" src="@Url.Action("LoginCaptcha", "Account")" alt="Imagen con el código de verificación" />
+                    <button type="button" class="auth-captcha-refresh" id="captcha-refresh" data-endpoint="@Url.Action("LoginCaptcha", "Account")" title="Generar un nuevo código" aria-label="Generar un nuevo código">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.74 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z" />
+                        </svg>
+                    </button>
+                </div>
+                <p class="auth-captcha-hint">Escriba los caracteres que aparecen en la imagen. No distingue mayúsculas de minúsculas.</p>
+                <input asp-for="CaptchaRespuesta" class="auth-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="Código de la imagen" aria-describedby="captcha-image" />
+                <span asp-validation-for="CaptchaRespuesta" class="auth-field-error"></span>
+            </div>
+
+            <div class="auth-row auth-row--forgot d-flex justify-content-between align-items-center">
+                <label class="auth-remember d-inline-flex align-items-center gap-2 m-0">
+                    <input asp-for="Recordarme" type="checkbox" />
+                    <span>Mantener sesión iniciada</span>
+                </label>
+                <a class="auth-forgot-link" href="@Url.Action("ForgotPassword", "Account")" target="_blank" rel="noopener noreferrer">Me olvidé mi contraseña</a>
+            </div>
+
+            <button type="submit" class="auth-submit">Ingresar</button>
+        </form>
+
+        <footer class="auth-card__footer">
+            <a class="auth-muted-link" asp-controller="Home" asp-action="Index">Volver al panel</a>
+        </footer>
+    </section>
+
+    <p class="auth-legal">© @DateTime.UtcNow.Year BreakSystem · Uso autorizado únicamente</p>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var btn = document.getElementById('captcha-refresh');
+            var img = document.getElementById('captcha-image');
+            if (!btn || !img) return;
+            btn.addEventListener('click', function () {
+                var base = btn.getAttribute('data-endpoint');
+                img.src = base + (base.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+            });
+        })();
+    </script>
+}

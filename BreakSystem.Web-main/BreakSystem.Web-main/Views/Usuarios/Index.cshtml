@@ -1,0 +1,214 @@
+@model BreakSystem.Web.Models.UsuariosIndexViewModel
+@{
+    ViewData["Title"] = "Gestion de usuarios";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Gesti�n de usuarios</h1>
+            <p class="text-secondary mb-0">Administra cuentas, roles y acceso al sistema.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary rounded-pill px-4" asp-action="Create">Registrar usuario</a>
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-controller="Admin" asp-action="Index">Volver</a>
+        </div>
+    </div>
+
+    @if (TempData["UsuarioMsg"] is string msg && !string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success border-0 shadow-sm mb-3">@msg</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-3">
+            <div class="users-stat-card">
+                <div class="users-stat-card__label">Total</div>
+                <div class="users-stat-card__value">@Model.Total</div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="users-stat-card users-stat-card--success">
+                <div class="users-stat-card__label">Activas</div>
+                <div class="users-stat-card__value">@Model.CuentasActivas</div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="users-stat-card users-stat-card--muted">
+                <div class="users-stat-card__label">Inactivas</div>
+                <div class="users-stat-card__value">@Model.CuentasInactivas</div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="users-stat-card users-stat-card--muted">
+                <div class="users-stat-card__label">En l�nea (p�gina)</div>
+                <div class="users-stat-card__value">@Model.EnLineaAhora</div>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Buscar (nombre o correo)</label>
+                    <input name="q" value="@Model.Busqueda" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Rol</label>
+                    <select name="rol" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="Administrador" selected="@(Model.Rol == "Administrador")">Administrador</option>
+                        <option value="Asistente"     selected="@(Model.Rol == "Asistente")">Asistente</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="activos"   selected="@(Model.Estado == "activos")">Activos</option>
+                        <option value="inactivos" selected="@(Model.Estado == "inactivos")">Inactivos</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill flex-grow-1">Filtrar</button>
+                    <a class="btn btn-outline-secondary rounded-pill" asp-action="Index">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 users-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Presencia</th>
+                            <th>Registro</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.Usuarios.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-secondary py-5">
+                                No hay usuarios para los filtros seleccionados.
+                                <div class="mt-2">
+                                    <a class="btn btn-sm btn-primary rounded-pill px-3" asp-action="Create">Registrar nuevo</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var row in Model.Usuarios)
+                        {
+                            var item = row.Usuario;
+                            var inicial = string.IsNullOrWhiteSpace(item.Nombre)
+                                ? "?"
+                                : item.Nombre.Trim()[0].ToString().ToUpperInvariant();
+                            var rolNombre = item.IdRolNavigation?.NombreRol ?? "Sin rol";
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="users-avatar" aria-hidden="true">@inicial</span>
+                                        <div>
+                                            <div class="fw-semibold">@item.Nombre</div>
+                                            <div class="small text-secondary">ID @item.IdUsuario</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-nowrap">@item.Correo</td>
+                                <td>
+                                    <span class="badge rounded-pill text-bg-light border users-role-badge">@rolNombre</span>
+                                </td>
+                                <td>
+                                    @if (item.Activo)
+                                    {
+                                        <span class="badge rounded-pill text-bg-success">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill text-bg-secondary">Inactivo</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (row.EstaEnLinea)
+                                    {
+                                        <div class="users-presence">
+                                            <span class="users-presence__dot users-presence__dot--online"></span>
+                                            <span class="fw-semibold text-success">En linea</span>
+                                        </div>
+                                    }
+                                    else if (row.UltimaActividadUtc.HasValue)
+                                    {
+                                        var ultimaActividadLocal = row.UltimaActividadUtc.Value.ToLocalTime();
+                                        <div class="users-presence">
+                                            <span class="users-presence__dot"></span>
+                                            <span class="text-secondary small">
+                                                Ult. actividad<br />
+                                                @ultimaActividadLocal.ToString("dd/MM/yyyy HH:mm")
+                                            </span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary small">Sin actividad reciente</span>
+                                    }
+                                </td>
+                                <td class="text-nowrap text-secondary small">
+                                    @item.FechaCreacion.ToString("dd/MM/yyyy")
+                                    <span class="d-block">@item.FechaCreacion.ToString("HH:mm")</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <div class="btn-group btn-group-sm">
+                                        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@item.IdUsuario">Editar</a>
+                                        <a class="btn btn-outline-warning" asp-action="CambiarPassword" asp-route-id="@item.IdUsuario">Contrase�a</a>
+                                        <form asp-action="ToggleActivo" asp-route-id="@item.IdUsuario" method="post" class="d-inline"
+                                              data-confirm="@(item.Activo ? "Se desactivará el acceso de este usuario al sistema." : null)" data-confirm-danger="true" data-confirm-ok="Sí, desactivar">
+                                            <button type="submit" class="btn @(item.Activo ? "btn-outline-secondary" : "btn-outline-success")">
+                                                @(item.Activo ? "Desactivar" : "Activar")
+                                            </button>
+                                        </form>
+                                        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@item.IdUsuario">Detalle</a>
+                                        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@item.IdUsuario">Eliminar</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                    <span class="text-secondary small">
+                        P�gina @Model.Page de @Model.TotalPages ? @Model.Total usuarios
+                    </span>
+                    <div class="btn-group btn-group-sm">
+                        @if (Model.HasPrevious)
+                        {
+                            <a class="btn btn-outline-secondary" asp-action="Index"
+                               asp-route-q="@Model.Busqueda" asp-route-rol="@Model.Rol" asp-route-estado="@Model.Estado"
+                               asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize">? Anterior</a>
+                        }
+                        @if (Model.HasNext)
+                        {
+                            <a class="btn btn-outline-secondary" asp-action="Index"
+                               asp-route-q="@Model.Busqueda" asp-route-rol="@Model.Rol" asp-route-estado="@Model.Estado"
+                               asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize">Siguiente ?</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

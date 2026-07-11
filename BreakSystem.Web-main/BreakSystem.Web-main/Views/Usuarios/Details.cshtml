@@ -1,0 +1,66 @@
+@model BreakSystem.Web.Models.Usuario
+@{
+    ViewData["Title"] = "Detalle de usuario";
+    var inicial = string.IsNullOrWhiteSpace(Model.Nombre)
+        ? "?"
+        : Model.Nombre.Trim()[0].ToString().ToUpperInvariant();
+    var rolNombre = Model.IdRolNavigation?.NombreRol ?? "Sin rol";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Detalle de usuario</h1>
+            <p class="text-secondary mb-0">Informacion de la cuenta seleccionada.</p>
+        </div>
+        <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Volver al listado</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-4 border-bottom">
+                        <span class="users-avatar users-avatar--lg" aria-hidden="true">@inicial</span>
+                        <div>
+                            <h2 class="h5 mb-1 fw-bold">@Model.Nombre</h2>
+                            <p class="text-secondary mb-0">@Model.Correo</p>
+                        </div>
+                        <div class="ms-auto">
+                            @if (Model.Activo)
+                            {
+                                <span class="badge rounded-pill text-bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill text-bg-secondary">Inactivo</span>
+                            }
+                        </div>
+                    </div>
+
+                    <dl class="row mb-0 users-detail-list">
+                        <dt class="col-sm-4">Correo electronico</dt>
+                        <dd class="col-sm-8">@Model.Correo</dd>
+
+                        <dt class="col-sm-4">Rol</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge rounded-pill text-bg-light border users-role-badge">@rolNombre</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Fecha de registro</dt>
+                        <dd class="col-sm-8">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4">Identificador</dt>
+                        <dd class="col-sm-8 text-secondary">@Model.IdUsuario</dd>
+                    </dl>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4 pt-4 border-top">
+                        <a class="btn btn-primary rounded-pill px-4" asp-action="Edit" asp-route-id="@Model.IdUsuario">Editar</a>
+                        <a class="btn btn-outline-danger rounded-pill px-4" asp-action="Delete" asp-route-id="@Model.IdUsuario">Eliminar</a>
+                        <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Cancelar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

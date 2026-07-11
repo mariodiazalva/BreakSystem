@@ -1,0 +1,255 @@
+﻿@{
+    ViewData["Title"] = "Panel";
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsAdministrador();
+    var esAsistente = User.IsAsistente();
+    var esStaff = User.HasStaffAccess();
+    var esCliente = User.IsCliente();
+}
+
+<div class="intranet-portal">
+    <header class="intranet-banner">
+        <div class="container">
+            <div class="intranet-banner__inner">
+                <p class="intranet-banner__eyebrow">Intranet institucional</p>
+                <h1 class="intranet-banner__title">BreakSystem</h1>
+                <p class="intranet-banner__lead">
+                    Plataforma interna de gestión de expedientes, documentación y seguimiento de trámites de disolución societaria.
+                </p>
+                @if (autenticado)
+                {
+                    <div class="intranet-banner__meta">
+                        <span class="intranet-role-badge">@User.Identity?.Name</span>
+                        @if (esAdmin)
+                        {
+                            <span class="intranet-role-badge intranet-role-badge--admin">Administrador</span>
+                        }
+                        else if (esAsistente)
+                        {
+                            <span class="intranet-role-badge intranet-role-badge--staff">Asistente</span>
+                        }
+                        else if (esCliente)
+                        {
+                            <span class="intranet-role-badge">Cliente</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="intranet-banner__actions">
+                        <a class="btn btn-intranet-primary" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </header>
+
+    <div class="container intranet-body">
+        @if (!autenticado)
+        {
+            <div class="intranet-access-card">
+                <div class="intranet-access-card__icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4"/>
+                        <path d="M3.793 6.793A1 1 0 0 1 4 7v2a4 4 0 1 0 8 0V7a1 1 0 0 1 1.707-.707l.546.547a.5.5 0 0 1-.083.85l-.834.417a4 4 0 0 1-2.066 0l-.834-.417a.5.5 0 0 1-.083-.85l.546-.547A1 1 0 0 1 11 7v2a3 3 0 1 1-6 0V7a1 1 0 0 1 .293-.707L3.793 6.793"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="intranet-access-card__title">Acceso restringido al personal autorizado</h2>
+                    <p class="intranet-access-card__text mb-0">
+                        Este entorno es de uso exclusivo para trabajadores de la institución.
+                        Inicie sesión con sus credenciales institucionales para acceder a los módulos de gestión.
+                    </p>
+                </div>
+            </div>
+
+            <section class="intranet-section" aria-labelledby="modulos-heading">
+                <h2 id="modulos-heading" class="intranet-section__title">Módulos del sistema</h2>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="intranet-info-card">
+                            <h3 class="intranet-info-card__title">Expedientes</h3>
+                            <p class="intranet-info-card__text">Registro, consulta y seguimiento de expedientes con trazabilidad de estados.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="intranet-info-card">
+                            <h3 class="intranet-info-card__title">Documentación</h3>
+                            <p class="intranet-info-card__text">Carga, revisión y aprobación de documentos vinculados a cada trámite.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="intranet-info-card">
+                            <h3 class="intranet-info-card__title">Calendario</h3>
+                            <p class="intranet-info-card__text">Audiencias, plazos y recordatorios operativos del equipo de trabajo.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        }
+        else if (esStaff)
+        {
+            <section class="intranet-section" aria-labelledby="trabajo-heading">
+                <div class="intranet-section__head">
+                    <h2 id="trabajo-heading" class="intranet-section__title">Área de trabajo</h2>
+                    <p class="intranet-section__subtitle">
+                        @if (esAsistente)
+                        {
+                            @:Accesos directos para la gestión diaria de sus expedientes y documentos.
+                        }
+                        else
+                        {
+                            @:Accesos operativos compartidos con el equipo de asistencia.
+                        }
+                    </p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6 col-lg-3">
+                        <a class="admin-tile intranet-tile" asp-controller="Expedientes" asp-action="Index">
+                            <span class="intranet-tile__icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/><path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/></svg>
+                            </span>
+                            <div class="admin-tile__title">Expedientes</div>
+                            <div class="admin-tile__text">@(esAsistente ? "Consultar y registrar sus trámites" : "Ver y administrar expedientes")</div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <a class="admin-tile intranet-tile" asp-controller="Documentos" asp-action="EnviarDocumento">
+                            <span class="intranet-tile__icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M8.5 11.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708l2-2a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707z"/><path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/></svg>
+                            </span>
+                            <div class="admin-tile__title">Enviar documento</div>
+                            <div class="admin-tile__text">Subir archivos al sistema</div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <a class="admin-tile intranet-tile" asp-controller="Admin" asp-action="DocumentosPendientes">
+                            <span class="intranet-tile__icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.08 1.035l2.7 2.7a.75.75 0 0 0 1.079-.02l4.002-4.997a.75.75 0 0 0-1.071-1.05"/></svg>
+                            </span>
+                            <div class="admin-tile__title">@(esAsistente ? "Mis documentos" : "Aprobación")</div>
+                            <div class="admin-tile__text">@(esAsistente ? "Estado de sus envíos" : "Revisar documentos pendientes")</div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <a class="admin-tile intranet-tile" asp-controller="Calendario" asp-action="Index">
+                            <span class="intranet-tile__icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>
+                            </span>
+                            <div class="admin-tile__title">Calendario</div>
+                            <div class="admin-tile__text">Plazos, audiencias y recordatorios</div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            @if (esAdmin)
+            {
+                <section class="intranet-section" aria-labelledby="admin-heading">
+                    <div class="intranet-section__head">
+                        <h2 id="admin-heading" class="intranet-section__title">Administración del sistema</h2>
+                        <p class="intranet-section__subtitle">Herramientas de supervisión, usuarios y reportes operativos.</p>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-lg-3">
+                            <a class="admin-tile intranet-tile intranet-tile--admin" asp-controller="Admin" asp-action="Index">
+                                <span class="intranet-tile__icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.269-.487-1.085-.124-2.396.076-3.231.852zm7.5-.141v9.746c.935-.53 2.12-.603 3.269-.487 1.085-.124 2.396.076 3.231.852V1.98c-.885-.37-2.154-.769-3.388-.893-1.33-.134-2.458.063-3.112.752z"/></svg>
+                                </span>
+                                <div class="admin-tile__title">Estadísticas</div>
+                                <div class="admin-tile__text">Panel con métricas y analítica</div>
+                            </a>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <a class="admin-tile intranet-tile intranet-tile--admin" asp-controller="Usuarios" asp-action="Index">
+                                <span class="intranet-tile__icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
+                                </span>
+                                <div class="admin-tile__title">Usuarios</div>
+                                <div class="admin-tile__text">Cuentas, roles y permisos</div>
+                            </a>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <a class="admin-tile intranet-tile intranet-tile--admin" asp-controller="Usuarios" asp-action="Create">
+                                <span class="intranet-tile__icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.454c-.033-.32-.083-.626-.15-.911C11.335 10.933 9.488 11 8 11s-3.335-.067-4.85-.365c-.067.285-.117.591-.15.911C3.265 11.226 4.755 12 8 12s4.735-.774 5.85-1.454"/></svg>
+                                </span>
+                                <div class="admin-tile__title">Registrar usuario</div>
+                                <div class="admin-tile__text">Alta de nuevas cuentas</div>
+                            </a>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <a class="admin-tile intranet-tile intranet-tile--admin" asp-controller="Search" asp-action="Index">
+                                <span class="intranet-tile__icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+                                </span>
+                                <div class="admin-tile__title">Búsqueda global</div>
+                                <div class="admin-tile__text">Localizar expedientes y registros</div>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            }
+            else
+            {
+                <section class="intranet-section" aria-labelledby="asistente-heading">
+                    <div class="intranet-section__head">
+                        <h2 id="asistente-heading" class="intranet-section__title">Espacio del asistente</h2>
+                        <p class="intranet-section__subtitle">Resumen de su actividad reciente en el sistema.</p>
+                    </div>
+                    <div class="intranet-asistente-panel">
+                        <p class="intranet-asistente-panel__text mb-0">
+                            Utilice los accesos del área de trabajo para registrar expedientes, enviar documentación
+                            y consultar el estado de sus trámites. El calendario le ayudará a cumplir plazos y audiencias.
+                        </p>
+                    </div>
+                </section>
+            }
+        }
+        else if (esCliente)
+        {
+            <section class="intranet-section" aria-labelledby="cliente-heading">
+                <div class="intranet-section__head">
+                    <h2 id="cliente-heading" class="intranet-section__title">Su expediente en línea</h2>
+                    <p class="intranet-section__subtitle">Consulte el avance de su trámite y envíe documentación solicitada.</p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6 col-lg-4">
+                        <a class="admin-tile intranet-tile" asp-controller="Cliente" asp-action="Index">
+                            <div class="admin-tile__title">Mi portal</div>
+                            <div class="admin-tile__text">Resumen de expedientes asignados</div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <a class="admin-tile intranet-tile" asp-controller="Documentos" asp-action="EnviarDocumento">
+                            <div class="admin-tile__title">Enviar documento</div>
+                            <div class="admin-tile__text">Subir archivos para revisión</div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <a class="admin-tile intranet-tile" asp-controller="Documentos" asp-action="MisDocumentos">
+                            <div class="admin-tile__title">Mis envíos</div>
+                            <div class="admin-tile__text">Estado de documentos enviados</div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        }
+        else
+        {
+            <div class="intranet-access-card">
+                <div class="intranet-access-card__icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.325-.349zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="intranet-access-card__title">Sin permisos asignados</h2>
+                    <p class="intranet-access-card__text mb-0">
+                        Su cuenta no tiene un rol activo en el sistema. Contacte al administrador.
+                    </p>
+                </div>
+            </div>
+        }
+    </div>
+</div>

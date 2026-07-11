@@ -1,0 +1,78 @@
+@model CrearPagoViewModel
+@{
+    ViewData["Title"] = "Registrar pago";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1 fw-bold">Registrar pago</h1>
+            <p class="text-secondary mb-0">Asocia un comprobante de pago a un expediente del sistema.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Volver al registro</a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="IdExpediente" class="form-label fw-semibold"></label>
+                            <select asp-for="IdExpediente" class="form-select" asp-items="ViewBag.ExpedientesSelect">
+                                <option value="">Seleccione un expediente…</option>
+                            </select>
+                            <span asp-validation-for="IdExpediente" class="text-danger"></span>
+                            <div class="form-text">Solo se listan expedientes activos visibles para su cuenta.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="IdTipoPago" class="form-label fw-semibold"></label>
+                            <select asp-for="IdTipoPago" class="form-select" asp-items="ViewBag.TiposPagoSelect">
+                                <option value="">Seleccione el concepto…</option>
+                            </select>
+                            <span asp-validation-for="IdTipoPago" class="text-danger"></span>
+                            <div class="form-text">Cada expediente admite un pago por concepto (tasa, honorarios, arancel…).</div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Monto" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">S/</span>
+                                    <input asp-for="Monto" class="form-control" type="number" step="0.01" min="0.01" placeholder="0.00" />
+                                </div>
+                                <span asp-validation-for="Monto" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FechaPago" class="form-label fw-semibold"></label>
+                                <input asp-for="FechaPago" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="FechaPago" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="CodigoVoucher" class="form-label fw-semibold"></label>
+                            <input asp-for="CodigoVoucher" class="form-control" placeholder="N° de operación, voucher o recibo" autocomplete="off" />
+                            <span asp-validation-for="CodigoVoucher" class="text-danger"></span>
+                            <div class="form-text">El sistema valida que el voucher no esté registrado en otro pago activo.</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Registrar pago</button>
+                            <a class="btn btn-outline-secondary rounded-pill px-4" asp-action="Index">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

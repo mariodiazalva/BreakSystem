@@ -1,0 +1,56 @@
+@using BreakSystem.Web.Services.Ai
+@using Microsoft.Extensions.Options
+@inject IOptions<AiOptions> AiOptions
+@{
+    var ai = AiOptions.Value;
+    var jarvisOpenAi = ai.Enabled
+        && !string.IsNullOrWhiteSpace(ai.ApiKey)
+        && string.Equals(ai.Provider, "OpenAI", StringComparison.OrdinalIgnoreCase);
+}
+@* Widget flotante del asistente «Jarvis»: botón circular abajo-derecha + panel de chat compacto. *@
+<div id="jarvisWidget" class="jarvis-widget"
+     data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")"
+     data-openai="@(jarvisOpenAi ? "true" : "false")">
+
+    <div id="jarvisPanel" class="jarvis-panel" hidden aria-label="Chat con Jarvis" role="dialog">
+        <div class="jarvis-panel__head">
+            <div class="jarvis-panel__avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/>
+                    <circle cx="19" cy="5" r="1.6"/>
+                </svg>
+            </div>
+            <div class="jarvis-panel__title">
+                <strong>Jarvis</strong>
+                <span>
+                    <span class="jarvis-status-dot" aria-hidden="true"></span>
+                    @(jarvisOpenAi ? "Asistente inteligente" : "Asistente del sistema")
+                </span>
+            </div>
+            <button type="button" id="jarvisClose" class="jarvis-panel__close" aria-label="Cerrar chat">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                </svg>
+            </button>
+        </div>
+
+        <div id="jarvisMessages" class="jarvis-panel__messages" aria-live="polite"></div>
+
+        <form id="jarvisForm" class="jarvis-panel__input" autocomplete="off">
+            <input type="text" id="jarvisInput" maxlength="2000" placeholder="Escribe lo que quieras…" aria-label="Mensaje para Jarvis" />
+            <button type="submit" id="jarvisSend" aria-label="Enviar mensaje">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <button type="button" id="jarvisToggle" class="jarvis-fab" aria-label="Abrir chat con Jarvis" title="Jarvis · Asistente">
+        <svg class="jarvis-fab__icon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/>
+            <circle cx="19" cy="5" r="1.8"/>
+            <circle cx="5.5" cy="18.5" r="1.3"/>
+        </svg>
+    </button>
+</div>
